@@ -1,0 +1,901 @@
+/* Mont Vert (嵐山) E-ink Bus Board - Legacy iPad Safari Compatible CSS
+ * Rules: NO flex gap, NO clamp(), NO dvh/svh/lvh, NO aspect-ratio, NO CSS nesting
+ */
+
+*,
+*::before,
+*::after {
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  -webkit-text-size-adjust: 100%;
+  background-color: #F5F5F5;
+  color: #111111;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "PingFang TC", "Hiragino Sans GB", "Microsoft JhengHei", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.theme-dark {
+  background-color: #0D0D0D;
+  color: #EAEAEA;
+}
+
+.board {
+  width: 100%;
+  height: 100%;
+  padding: 16px 20px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+}
+
+/* ==================== Header (~10%) ==================== */
+.header {
+  height: 68px;
+  -webkit-flex: 0 0 68px;
+  flex: 0 0 68px;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 2px solid #111111;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: row;
+  flex-direction: row;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+body.theme-dark .header {
+  border-bottom-color: #444444;
+}
+
+.header-left {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-justify-content: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.site-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0.3px;
+  color: #111111;
+  white-space: nowrap;
+}
+
+body.theme-dark .site-title {
+  color: #EAEAEA;
+}
+
+.site-subtitle {
+  margin: 3px 0 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  color: #666666;
+  white-space: nowrap;
+}
+
+body.theme-dark .site-subtitle {
+  color: #A0A0A0;
+}
+
+.header-right {
+  -webkit-flex: 0 0 auto;
+  flex: 0 0 auto;
+  margin-left: 12px;
+}
+
+.theme-btn {
+  display: inline-block;
+  padding: 9px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  color: #111111;
+  background-color: #FFFFFF;
+  border: 2px solid #111111;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.theme-btn:active {
+  background-color: #111111;
+  color: #FFFFFF;
+}
+
+body.theme-dark .theme-btn {
+  background-color: #161616;
+  color: #EAEAEA;
+  border-color: #666666;
+}
+
+body.theme-dark .theme-btn:active {
+  background-color: #EAEAEA;
+  color: #0D0D0D;
+}
+
+/* ==================== Main Area (~90%) ==================== */
+.main {
+  -webkit-flex: 1 1 auto;
+  flex: 1 1 auto;
+  height: calc(100% - 82px);
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: row;
+  flex-direction: row;
+  min-height: 0;
+}
+
+.col-left {
+  width: 68%;
+  height: 100%;
+  padding-right: 7px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.col-right {
+  width: 32%;
+  height: 100%;
+  padding-left: 7px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ==================== Base Card & Badges ==================== */
+.card {
+  background-color: #FFFFFF;
+  border: 2px solid #111111;
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin-bottom: 12px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+body.theme-dark .card {
+  background-color: #161616;
+  border-color: #444444;
+}
+
+.card-last {
+  margin-bottom: 0;
+}
+
+.card-top {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: row;
+  flex-direction: row;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  -webkit-align-items: flex-start;
+  align-items: flex-start;
+  -webkit-flex: 0 0 auto;
+  flex: 0 0 auto;
+}
+
+.card-top-compact {
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.card-title {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #111111;
+}
+
+body.theme-dark .card-title {
+  color: #EAEAEA;
+}
+
+.card-title-gmb {
+  font-size: 17px;
+}
+
+.title-en {
+  font-size: 14px;
+  font-weight: 700;
+  color: #444444;
+}
+
+body.theme-dark .title-en {
+  color: #A0A0A0;
+}
+
+.card-top-simple {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #111111;
+}
+
+body.theme-dark .card-top-simple {
+  color: #EAEAEA;
+}
+
+.card-top-right {
+  text-align: right;
+  -webkit-flex: 0 0 auto;
+  flex: 0 0 auto;
+  margin-left: 10px;
+}
+
+.schedule-label {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #666666;
+  white-space: nowrap;
+}
+
+body.theme-dark .schedule-label {
+  color: #A0A0A0;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.badge-dark {
+  background-color: #111111;
+  color: #FFFFFF;
+}
+
+body.theme-dark .badge-dark {
+  background-color: #EAEAEA;
+  color: #0D0D0D;
+}
+
+.badge-api {
+  background-color: #1F6E5C;
+  color: #FFFFFF;
+}
+
+.badge-warn {
+  background-color: #C62828;
+  color: #FFFFFF;
+}
+
+body.theme-dark .badge-warn {
+  background-color: #D32F2F;
+  color: #FFFFFF;
+}
+
+/* ==================== Left Col Card 1: NR533 (~54%) ==================== */
+.card-nr533 {
+  height: calc(54% - 8px);
+  -webkit-flex: 0 0 calc(54% - 8px);
+  flex: 0 0 calc(54% - 8px);
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  padding: 16px 20px 14px 20px;
+}
+
+.nr533-hero {
+  -webkit-flex: 1 1 auto;
+  flex: 1 1 auto;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-justify-content: center;
+  justify-content: center;
+  -webkit-align-items: center;
+  align-items: center;
+  min-height: 0;
+  padding: 4px 0;
+}
+
+.nr533-main-row {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: row;
+  flex-direction: row;
+  -webkit-justify-content: center;
+  justify-content: center;
+  -webkit-align-items: flex-end;
+  align-items: flex-end;
+  width: 100%;
+  text-align: center;
+}
+
+.nr533-side-text {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #111111;
+  padding-bottom: 14px;
+  white-space: nowrap;
+}
+
+body.theme-dark .nr533-side-text {
+  color: #EAEAEA;
+}
+
+.nr533-side-text.is-hidden {
+  display: none;
+}
+
+.nr533-countdown {
+  display: inline-block;
+  margin: 0 14px;
+  font-size: 126px;
+  font-weight: 900;
+  line-height: 0.94;
+  letter-spacing: -3px;
+  color: #111111;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-feature-settings: "tnum";
+  font-feature-settings: "tnum";
+  white-space: nowrap;
+}
+
+body.theme-dark .nr533-countdown {
+  color: #EAEAEA;
+}
+
+.nr533-countdown.is-urgent {
+  background-color: #111111;
+  color: #FFFFFF;
+  border-radius: 16px;
+  padding: 4px 20px 8px 20px;
+}
+
+body.theme-dark .nr533-countdown.is-urgent {
+  background-color: #EAEAEA;
+  color: #0D0D0D;
+}
+
+.nr533-countdown.is-long {
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  margin: 0 10px;
+  padding-bottom: 8px;
+}
+
+.nr533-countdown.is-departing {
+  font-size: 62px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 1px;
+  padding: 8px 24px 10px 24px;
+  background-color: #111111;
+  color: #FFFFFF;
+  border-radius: 14px;
+}
+
+body.theme-dark .nr533-countdown.is-departing {
+  background-color: #EAEAEA;
+  color: #0D0D0D;
+}
+
+.nr533-countdown.is-ended {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.5px;
+  margin: 0;
+}
+
+.nr533-detail {
+  margin-top: 10px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #444444;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+body.theme-dark .nr533-detail {
+  color: #A0A0A0;
+}
+
+.nr533-footer {
+  -webkit-flex: 0 0 auto;
+  flex: 0 0 auto;
+  padding-top: 10px;
+  border-top: 1px solid #DDDDDD;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: row;
+  flex-direction: row;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+body.theme-dark .nr533-footer {
+  border-top-color: #333333;
+}
+
+.nr533-next-list {
+  font-size: 14px;
+  font-weight: 700;
+  color: #222222;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-feature-settings: "tnum";
+  font-feature-settings: "tnum";
+}
+
+body.theme-dark .nr533-next-list {
+  color: #DCDCDC;
+}
+
+.nr533-source {
+  font-size: 11px;
+  font-weight: 600;
+  color: #666666;
+  white-space: nowrap;
+  margin-left: 10px;
+}
+
+body.theme-dark .nr533-source {
+  color: #888888;
+}
+
+/* ==================== Left Col Cards 2 & 3: GMB 20P / 20M (~23% each) ==================== */
+.card-gmb {
+  height: calc(23% - 8px);
+  -webkit-flex: 0 0 calc(23% - 8px);
+  flex: 0 0 calc(23% - 8px);
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  padding: 12px 18px 14px 18px;
+}
+
+.gmb-boxes {
+  -webkit-flex: 1 1 auto;
+  flex: 1 1 auto;
+  margin-top: 10px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: row;
+  flex-direction: row;
+  -webkit-align-items: stretch;
+  align-items: stretch;
+  min-height: 0;
+}
+
+.gmb-box {
+  background-color: #FFFFFF;
+  border: 1.5px solid #CCCCCC;
+  border-radius: 10px;
+  padding: 8px 14px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: row;
+  flex-direction: row;
+  -webkit-align-items: center;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+body.theme-dark .gmb-box {
+  background-color: #1D1D1D;
+  border-color: #3A3A3A;
+}
+
+.gmb-box-next {
+  width: 40%;
+  -webkit-flex: 0 0 40%;
+  flex: 0 0 40%;
+  margin-right: 10px;
+  -webkit-justify-content: center;
+  justify-content: center;
+}
+
+.gmb-box-sub {
+  width: calc(60% - 10px);
+  -webkit-flex: 1 1 auto;
+  flex: 1 1 auto;
+  -webkit-justify-content: flex-start;
+  justify-content: flex-start;
+}
+
+.gmb-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #444444;
+  margin-right: 8px;
+  white-space: nowrap;
+}
+
+body.theme-dark .gmb-label {
+  color: #A0A0A0;
+}
+
+.gmb-next-val {
+  font-size: 29px;
+  font-weight: 900;
+  line-height: 1;
+  color: #111111;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-feature-settings: "tnum";
+  font-feature-settings: "tnum";
+}
+
+body.theme-dark .gmb-next-val {
+  color: #EAEAEA;
+}
+
+.gmb-next-val.is-compact {
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.gmb-next-time {
+  margin-left: 7px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #444444;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-feature-settings: "tnum";
+  font-feature-settings: "tnum";
+}
+
+body.theme-dark .gmb-next-time {
+  color: #A0A0A0;
+}
+
+.gmb-sub-text {
+  font-size: 16px;
+  font-weight: 700;
+  color: #222222;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-feature-settings: "tnum";
+  font-feature-settings: "tnum";
+}
+
+body.theme-dark .gmb-sub-text {
+  color: #DCDCDC;
+}
+
+/* ==================== Right Col Cards ==================== */
+.card-clock {
+  height: calc(27% - 8px);
+  -webkit-flex: 0 0 calc(27% - 8px);
+  flex: 0 0 calc(27% - 8px);
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  -webkit-align-items: center;
+  align-items: center;
+  text-align: center;
+  padding: 14px 14px;
+}
+
+.clock-date {
+  font-size: 19px;
+  font-weight: 800;
+  color: #111111;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+body.theme-dark .clock-date {
+  color: #EAEAEA;
+}
+
+.clock-time {
+  font-size: 44px;
+  font-weight: 900;
+  line-height: 1.05;
+  color: #111111;
+  letter-spacing: 0.5px;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-feature-settings: "tnum";
+  font-feature-settings: "tnum";
+  white-space: nowrap;
+}
+
+body.theme-dark .clock-time {
+  color: #EAEAEA;
+}
+
+.clock-service {
+  font-size: 13px;
+  font-weight: 700;
+  color: #444444;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+body.theme-dark .clock-service {
+  color: #A0A0A0;
+}
+
+.card-weather {
+  height: calc(35% - 8px);
+  -webkit-flex: 0 0 calc(35% - 8px);
+  flex: 0 0 calc(35% - 8px);
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  padding: 14px 16px;
+}
+
+.weather-mid {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: row;
+  flex-direction: row;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  -webkit-align-items: center;
+  align-items: center;
+  padding: 2px 2px;
+}
+
+.weather-temp {
+  font-size: 46px;
+  font-weight: 900;
+  line-height: 1;
+  color: #111111;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-feature-settings: "tnum";
+  font-feature-settings: "tnum";
+  white-space: nowrap;
+}
+
+body.theme-dark .weather-temp {
+  color: #EAEAEA;
+}
+
+.weather-icon {
+  width: 56px;
+  height: 56px;
+  color: #111111;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-justify-content: center;
+  justify-content: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-flex: 0 0 56px;
+  flex: 0 0 56px;
+}
+
+body.theme-dark .weather-icon {
+  color: #EAEAEA;
+}
+
+.weather-icon svg {
+  width: 56px;
+  height: 56px;
+  display: block;
+}
+
+.weather-meta {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+}
+
+.weather-line {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.42;
+  color: #333333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.theme-dark .weather-line {
+  color: #BDBDBD;
+}
+
+.card-mtr {
+  height: calc(33% - 12px);
+  -webkit-flex: 0 0 calc(33% - 12px);
+  flex: 0 0 calc(33% - 12px);
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  padding: 14px 16px;
+  margin-bottom: 6px;
+}
+
+.mtr-icon {
+  color: #111111;
+  -webkit-flex: 0 0 auto;
+  flex: 0 0 auto;
+}
+
+body.theme-dark .mtr-icon {
+  color: #EAEAEA;
+}
+
+.mtr-badge-row {
+  padding: 4px 0;
+}
+
+.mtr-status-badge {
+  font-size: 15px;
+  padding: 6px 14px;
+  border-radius: 8px;
+}
+
+.mtr-lines {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+}
+
+.mtr-line {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #222222;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-feature-settings: "tnum";
+  font-feature-settings: "tnum";
+}
+
+body.theme-dark .mtr-line {
+  color: #DCDCDC;
+}
+
+/* ==================== Bottom Status Row (~5%) ==================== */
+.status-bar {
+  height: 5%;
+  min-height: 22px;
+  -webkit-flex: 1 1 auto;
+  flex: 1 1 auto;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-justify-content: center;
+  justify-content: center;
+  -webkit-align-items: center;
+  align-items: center;
+  cursor: pointer;
+  border-radius: 6px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.status-bar:active {
+  background-color: #E5E5E5;
+}
+
+body.theme-dark .status-bar:active {
+  background-color: #222222;
+}
+
+.status-text {
+  font-size: 11px;
+  font-weight: 600;
+  color: #666666;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.theme-dark .status-text {
+  color: #888888;
+}
+
+/* ==================== Shorter Viewport Safety (e.g. Safari chrome visible) ==================== */
+@media (max-height: 700px) {
+  .board {
+    padding: 10px 14px;
+  }
+
+  .header {
+    height: 56px;
+    -webkit-flex: 0 0 56px;
+    flex: 0 0 56px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+  }
+
+  .main {
+    height: calc(100% - 66px);
+  }
+
+  .site-title {
+    font-size: 22px;
+  }
+
+  .card {
+    padding: 10px 14px;
+    margin-bottom: 9px;
+  }
+
+  .card-nr533 {
+    height: calc(54% - 6px);
+    -webkit-flex: 0 0 calc(54% - 6px);
+    flex: 0 0 calc(54% - 6px);
+  }
+
+  .card-gmb {
+    height: calc(23% - 6px);
+    -webkit-flex: 0 0 calc(23% - 6px);
+    flex: 0 0 calc(23% - 6px);
+  }
+
+  .nr533-countdown {
+    font-size: 98px;
+  }
+
+  .nr533-side-text {
+    font-size: 26px;
+    padding-bottom: 10px;
+  }
+
+  .clock-time {
+    font-size: 36px;
+  }
+
+  .weather-temp {
+    font-size: 38px;
+  }
+
+  .gmb-next-val {
+    font-size: 24px;
+  }
+
+  .gmb-sub-text {
+    font-size: 14px;
+  }
+}

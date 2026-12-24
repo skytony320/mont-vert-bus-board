@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="嵐山到站牌">
+  <meta name="format-detection" content="telephone=no">
+  <title>大埔 嵐山 Mont Vert · 到站資訊板</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="apple-touch-icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="board">
+    <!-- Top Header (~10%) -->
+    <header class="header">
+      <div class="header-left">
+        <h1 class="site-title">大埔 嵐山 Mont Vert · 到站資訊板</h1>
+        <p class="site-subtitle">iPad 舊機專用版 · DIY BUS BOARD</p>
+      </div>
+      <div class="header-right">
+        <button id="theme-toggle" type="button" class="theme-btn" aria-label="切換日間或夜間模式">◐ E-ink / 日夜模式</button>
+      </div>
+    </header>
+
+    <!-- Main Dual-Column Area (~90%) -->
+    <main class="main">
+      <!-- Left Column: Transit Arrivals (68%) -->
+      <section class="col-left" aria-label="交通到站資訊">
+        <!-- Hero Card: NR533 -->
+        <article id="card-nr533" class="card card-nr533">
+          <div class="card-top">
+            <div class="card-title">村巴 NR533 · 往太和站 <span class="title-en">(Tai Wo Station)</span></div>
+            <div class="card-top-right">
+              <span class="badge badge-dark">居民巴士 SHUTTLE BUS</span>
+              <div id="nr533-schedule-type" class="schedule-label">載入時間表中…</div>
+            </div>
+          </div>
+
+          <div class="nr533-hero">
+            <div class="nr533-main-row">
+              <span id="nr533-prefix" class="nr533-side-text">下一班</span>
+              <span id="nr533-countdown" class="nr533-countdown">--</span>
+              <span id="nr533-unit" class="nr533-side-text">分鐘</span>
+            </div>
+            <div id="nr533-detail" class="nr533-detail">預計開出 --:--</div>
+          </div>
+
+          <div class="nr533-footer">
+            <div id="nr533-next-list" class="nr533-next-list">後續班次：計算中…</div>
+            <div class="nr533-source">離線班次表自動倒數</div>
+          </div>
+        </article>
+
+        <!-- Middle Card: GMB 20P -->
+        <article id="card-20p" class="card card-gmb">
+          <div class="card-top card-top-compact">
+            <div class="card-title card-title-gmb">專線小巴 20P · 往大埔墟站 <span class="title-en">(Tai Po Market Station)</span></div>
+            <span class="badge badge-api">實時 API</span>
+          </div>
+          <div class="gmb-boxes">
+            <div class="gmb-box gmb-box-next">
+              <span class="gmb-label">下一班</span>
+              <span id="gmb-20p-next" class="gmb-next-val">載入中</span>
+              <span id="gmb-20p-time" class="gmb-next-time"></span>
+            </div>
+            <div class="gmb-box gmb-box-sub">
+              <span id="gmb-20p-subsequent" class="gmb-sub-text">後續：載入中…</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Bottom Card: GMB 20M -->
+        <article id="card-20m" class="card card-gmb card-last">
+          <div class="card-top card-top-compact">
+            <div class="card-title card-title-gmb">專線小巴 20M · 往大埔中心 <span class="title-en">(Tai Po Centre)</span></div>
+            <span class="badge badge-api">實時 API</span>
+          </div>
+          <div class="gmb-boxes">
+            <div class="gmb-box gmb-box-next">
+              <span class="gmb-label">下一班</span>
+              <span id="gmb-20m-next" class="gmb-next-val">載入中</span>
+              <span id="gmb-20m-time" class="gmb-next-time"></span>
+            </div>
+            <div class="gmb-box gmb-box-sub">
+              <span id="gmb-20m-subsequent" class="gmb-sub-text">後續：載入中…</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Right Column: Clock, Weather, MTR, Status (32%) -->
+      <aside class="col-right" aria-label="時間、天氣與東鐵狀態">
+        <!-- Clock Card -->
+        <article id="card-clock" class="card card-clock">
+          <div id="clock-date" class="clock-date">-- / -- 星期-</div>
+          <div id="clock-time" class="clock-time">--:--:--</div>
+          <div id="clock-service" class="clock-service">載入日期資訊…</div>
+        </article>
+
+        <!-- Weather Card -->
+        <article id="card-weather" class="card card-weather">
+          <div class="card-top-simple">大埔天氣 Tai Po</div>
+          <div class="weather-mid">
+            <div id="weather-temp" class="weather-temp">--°C</div>
+            <div id="weather-icon" class="weather-icon" aria-hidden="true"></div>
+          </div>
+          <div class="weather-meta">
+            <div id="weather-range" class="weather-line">今日 --°C – --°C</div>
+            <div id="weather-rain" class="weather-line">降雨機率：--</div>
+            <div id="weather-humidity" class="weather-line">濕度：--%</div>
+          </div>
+        </article>
+
+        <!-- MTR East Rail Card -->
+        <article id="card-mtr" class="card card-mtr">
+          <div class="card-top card-top-compact">
+            <div class="card-top-simple">東鐵綫 太和 / 大埔墟</div>
+            <svg class="mtr-icon" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+              <rect x="6" y="3" width="16" height="18" rx="4" ry="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+              <line x1="6" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="2"/>
+              <circle cx="10.5" cy="16.5" r="1.4" fill="currentColor"/>
+              <circle cx="17.5" cy="16.5" r="1.4" fill="currentColor"/>
+              <line x1="9" y1="21" x2="6" y2="25.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              <line x1="19" y1="21" x2="22" y2="25.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              <line x1="11" y1="7" x2="17" y2="7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="mtr-badge-row">
+            <span id="mtr-status-badge" class="badge badge-dark mtr-status-badge">載入中</span>
+          </div>
+          <div class="mtr-lines">
+            <div id="mtr-down" class="mtr-line">往金鐘：--</div>
+            <div id="mtr-up" class="mtr-line">往羅湖 / 落馬洲：--</div>
+          </div>
+        </article>
+
+        <!-- Status Bar -->
+        <div id="status-bar" class="status-bar" role="button" tabindex="0" aria-label="點擊立即重新整理所有實時資料">
+          <span id="last-updated" class="status-text">最後更新 --:--:-- · 每 30 秒自動更新</span>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
