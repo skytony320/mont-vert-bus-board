@@ -194,10 +194,12 @@
   function setDarkActive(dark) {
     if (dark) {
       document.body.className = 'theme-dark';
-      setText(dom.themeToggle, '◐ 夜間模式 · 切換日間');
+      setText(dom.themeLabelFull, '◐ 夜間模式 · 切換日間');
+      setText(dom.themeLabelShort, '◐ 日間');
     } else {
       document.body.className = '';
-      setText(dom.themeToggle, '◐ E-ink / 日夜模式');
+      setText(dom.themeLabelFull, '◐ E-ink / 日夜模式');
+      setText(dom.themeLabelShort, '◐ 日夜');
     }
   }
 
@@ -282,7 +284,7 @@
     if (nextIdx === -1) {
       dom.nr533Prefix.className = 'nr533-side-text is-hidden';
       dom.nr533Unit.className = 'nr533-side-text is-hidden';
-      dom.nr533Countdown.className = 'nr533-countdown is-ended';
+      dom.nr533Countdown.className = 'nr533-countdown is-text-status is-ended';
       setText(dom.nr533Countdown, '今日尾班車已開出');
       setText(dom.nr533Detail, '明日頭班車 ' + CFG.NR533.FIRST_DEPARTURE_LABEL);
       setText(dom.nr533NextList, '後續班次：明日 ' + CFG.NR533.FIRST_DEPARTURE_LABEL + ' 頭班車');
@@ -302,7 +304,7 @@
     if (diffSec < 60) {
       dom.nr533Prefix.className = 'nr533-side-text';
       dom.nr533Unit.className = 'nr533-side-text is-hidden';
-      dom.nr533Countdown.className = 'nr533-countdown is-departing';
+      dom.nr533Countdown.className = 'nr533-countdown is-text-status is-departing';
       setText(dom.nr533Prefix, '下一班');
       setText(dom.nr533Countdown, '即將開出');
       detailParts.push('不足 1 分鐘');
@@ -313,7 +315,7 @@
         var rem = mins % 60;
         dom.nr533Prefix.className = 'nr533-side-text';
         dom.nr533Unit.className = 'nr533-side-text is-hidden';
-        dom.nr533Countdown.className = 'nr533-countdown is-long';
+        dom.nr533Countdown.className = 'nr533-countdown is-text-status is-long';
         setText(dom.nr533Prefix, '下一班');
         setText(dom.nr533Countdown, hrs + ' 小時 ' + rem + ' 分');
       } else {
@@ -781,6 +783,8 @@
   /* -------------------- Initialization -------------------- */
   function cacheDom() {
     dom.themeToggle = byId('theme-toggle');
+    dom.themeLabelFull = byId('theme-label-full');
+    dom.themeLabelShort = byId('theme-label-short');
     dom.nr533ScheduleType = byId('nr533-schedule-type');
     dom.nr533Prefix = byId('nr533-prefix');
     dom.nr533Countdown = byId('nr533-countdown');

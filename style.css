@@ -120,6 +120,14 @@ body.theme-dark .site-subtitle {
   -webkit-tap-highlight-color: transparent;
 }
 
+.theme-btn-full {
+  display: inline;
+}
+
+.theme-btn-short {
+  display: none;
+}
+
 .theme-btn:active {
   background-color: #111111;
   color: #FFFFFF;
@@ -131,7 +139,15 @@ body.theme-dark .theme-btn {
   border-color: #666666;
 }
 
-body.theme-dark .theme-btn:active {
+body.theme-dark .theme-btn-full {
+  display: inline;
+}
+
+.theme-btn-short {
+  display: none;
+}
+
+.theme-btn:active {
   background-color: #EAEAEA;
   color: #0D0D0D;
 }
@@ -388,33 +404,40 @@ body.theme-dark .nr533-countdown.is-urgent {
   color: #0D0D0D;
 }
 
-.nr533-countdown.is-long {
-  font-size: 56px;
+.nr533-countdown.is-text-status {
+  font-size: 40px;
   font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -1px;
-  margin: 0 10px;
-  padding-bottom: 8px;
+  line-height: 1.2;
+  letter-spacing: 0.5px;
+  white-space: normal;
+  text-align: center;
+  margin: 0 8px;
 }
 
-.nr533-countdown.is-departing {
-  font-size: 62px;
+.nr533-countdown.is-text-status.is-long {
+  font-size: 44px;
+  letter-spacing: -0.5px;
+  padding-bottom: 6px;
+}
+
+.nr533-countdown.is-text-status.is-departing {
+  font-size: 52px;
   font-weight: 900;
   line-height: 1.1;
   letter-spacing: 1px;
-  padding: 8px 24px 10px 24px;
+  padding: 8px 22px 10px 22px;
   background-color: #111111;
   color: #FFFFFF;
   border-radius: 14px;
 }
 
-body.theme-dark .nr533-countdown.is-departing {
+body.theme-dark .nr533-countdown.is-text-status.is-departing {
   background-color: #EAEAEA;
   color: #0D0D0D;
 }
 
-.nr533-countdown.is-ended {
-  font-size: 40px;
+.nr533-countdown.is-text-status.is-ended {
+  font-size: 38px;
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: 0.5px;
@@ -617,11 +640,11 @@ body.theme-dark .gmb-sub-text {
   -webkit-align-items: center;
   align-items: center;
   text-align: center;
-  padding: 14px 14px;
+  padding: 12px 14px;
 }
 
 .clock-date {
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 800;
   color: #111111;
   letter-spacing: 0.4px;
@@ -633,7 +656,7 @@ body.theme-dark .clock-date {
 }
 
 .clock-time {
-  font-size: 44px;
+  font-size: 40px;
   font-weight: 900;
   line-height: 1.05;
   color: #111111;
@@ -649,12 +672,13 @@ body.theme-dark .clock-time {
 }
 
 .clock-service {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
+  line-height: 1.25;
   color: #444444;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
   max-width: 100%;
 }
 
@@ -668,7 +692,7 @@ body.theme-dark .clock-service {
   flex: 0 0 calc(35% - 8px);
   -webkit-justify-content: space-between;
   justify-content: space-between;
-  padding: 14px 16px;
+  padding: 12px 14px;
 }
 
 .weather-mid {
@@ -684,7 +708,7 @@ body.theme-dark .clock-service {
 }
 
 .weather-temp {
-  font-size: 46px;
+  font-size: 42px;
   font-weight: 900;
   line-height: 1;
   color: #111111;
@@ -699,8 +723,8 @@ body.theme-dark .weather-temp {
 }
 
 .weather-icon {
-  width: 56px;
-  height: 56px;
+  width: 54px;
+  height: 54px;
   color: #111111;
   display: -webkit-flex;
   display: flex;
@@ -708,8 +732,8 @@ body.theme-dark .weather-temp {
   justify-content: center;
   -webkit-align-items: center;
   align-items: center;
-  -webkit-flex: 0 0 56px;
-  flex: 0 0 56px;
+  -webkit-flex: 0 0 54px;
+  flex: 0 0 54px;
 }
 
 body.theme-dark .weather-icon {
@@ -717,8 +741,8 @@ body.theme-dark .weather-icon {
 }
 
 .weather-icon svg {
-  width: 56px;
-  height: 56px;
+  width: 54px;
+  height: 54px;
   display: block;
 }
 
@@ -730,13 +754,13 @@ body.theme-dark .weather-icon {
 }
 
 .weather-line {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
-  line-height: 1.42;
+  line-height: 1.4;
   color: #333333;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 body.theme-dark .weather-line {
@@ -749,7 +773,7 @@ body.theme-dark .weather-line {
   flex: 0 0 calc(33% - 12px);
   -webkit-justify-content: space-between;
   justify-content: space-between;
-  padding: 14px 16px;
+  padding: 12px 14px;
   margin-bottom: 6px;
 }
 
@@ -764,7 +788,7 @@ body.theme-dark .mtr-icon {
 }
 
 .mtr-badge-row {
-  padding: 4px 0;
+  padding: 2px 0;
 }
 
 .mtr-status-badge {
@@ -781,13 +805,13 @@ body.theme-dark .mtr-icon {
 }
 
 .mtr-line {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
-  line-height: 1.5;
+  line-height: 1.45;
   color: #222222;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
   font-variant-numeric: tabular-nums;
   -webkit-font-feature-settings: "tnum";
   font-feature-settings: "tnum";
@@ -826,17 +850,55 @@ body.theme-dark .status-bar:active {
   font-size: 11px;
   font-weight: 600;
   color: #666666;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  text-align: center;
 }
 
 body.theme-dark .status-text {
   color: #888888;
 }
 
-/* ==================== Shorter Viewport Safety (e.g. Safari chrome visible) ==================== */
-@media (max-height: 700px) {
+/* ==================== 1. Old iPad / Tablet Landscape (Core Kiosk Mode) ==================== */
+@media screen and (min-width: 768px) and (orientation: landscape) {
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .board {
+    width: 100%;
+    height: 100%;
+    padding: 14px 18px;
+  }
+
+  .nr533-countdown {
+    font-size: 120px;
+  }
+
+  .nr533-countdown.is-text-status {
+    font-size: 40px;
+  }
+
+  .nr533-countdown.is-text-status.is-long {
+    font-size: 42px;
+  }
+
+  .nr533-countdown.is-text-status.is-departing {
+    font-size: 50px;
+  }
+
+  .nr533-countdown.is-text-status.is-ended {
+    font-size: 38px;
+  }
+}
+
+/* Shorter landscape viewport safety (e.g. Safari chrome visible on old iPad) */
+@media screen and (min-width: 768px) and (orientation: landscape) and (max-height: 700px) {
   .board {
     padding: 10px 14px;
   }
@@ -878,17 +940,25 @@ body.theme-dark .status-text {
     font-size: 98px;
   }
 
+  .nr533-countdown.is-text-status {
+    font-size: 34px;
+  }
+
+  .nr533-countdown.is-text-status.is-departing {
+    font-size: 42px;
+  }
+
   .nr533-side-text {
     font-size: 26px;
     padding-bottom: 10px;
   }
 
   .clock-time {
-    font-size: 36px;
+    font-size: 34px;
   }
 
   .weather-temp {
-    font-size: 38px;
+    font-size: 36px;
   }
 
   .gmb-next-val {
@@ -897,5 +967,542 @@ body.theme-dark .status-text {
 
   .gmb-sub-text {
     font-size: 14px;
+  }
+}
+
+/* ==================== 2. Desktop / Wide Screen (>= 1280px) ==================== */
+@media screen and (min-width: 1280px) {
+  .board {
+    max-width: 1366px;
+    margin: 0 auto;
+    padding: 18px 24px;
+  }
+
+  .nr533-countdown {
+    font-size: 132px;
+  }
+
+  .nr533-countdown.is-text-status {
+    font-size: 44px;
+  }
+
+  .nr533-countdown.is-text-status.is-long {
+    font-size: 46px;
+  }
+
+  .nr533-countdown.is-text-status.is-departing {
+    font-size: 56px;
+  }
+
+  .nr533-countdown.is-text-status.is-ended {
+    font-size: 42px;
+  }
+
+  .card-clock,
+  .card-weather,
+  .card-mtr {
+    padding: 14px 16px;
+  }
+
+  .clock-time {
+    font-size: 46px;
+  }
+
+  .weather-temp {
+    font-size: 48px;
+  }
+
+  .weather-line,
+  .mtr-line {
+    font-size: 14px;
+  }
+}
+
+/* ==================== 3. iPad / Tablet Portrait (768px - 1024px) ==================== */
+@media screen and (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
+  html,
+  body {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .board {
+    height: auto;
+    min-height: 100%;
+    padding: 16px 18px 28px 18px;
+  }
+
+  .header {
+    height: auto;
+    -webkit-flex: 0 0 auto;
+    flex: 0 0 auto;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+
+  .main {
+    height: auto;
+    -webkit-flex: 0 0 auto;
+    flex: 0 0 auto;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+  }
+
+  .col-left {
+    width: 100%;
+    height: auto;
+    padding: 0;
+    margin-bottom: 12px;
+    -webkit-flex-direction: row;
+    flex-direction: row;
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+  }
+
+  .card-nr533 {
+    width: 100%;
+    height: auto;
+    -webkit-flex: 0 0 100%;
+    flex: 0 0 100%;
+    margin-bottom: 12px;
+    padding: 18px 20px;
+  }
+
+  .nr533-hero {
+    padding: 18px 0;
+  }
+
+  .nr533-countdown {
+    font-size: 104px;
+  }
+
+  .nr533-countdown.is-text-status {
+    font-size: 38px;
+  }
+
+  .nr533-countdown.is-text-status.is-departing {
+    font-size: 46px;
+  }
+
+  .nr533-countdown.is-text-status.is-ended {
+    font-size: 36px;
+  }
+
+  #card-20p {
+    width: calc(50% - 6px);
+    height: auto;
+    -webkit-flex: 0 0 calc(50% - 6px);
+    flex: 0 0 calc(50% - 6px);
+    margin-right: 12px;
+    margin-bottom: 0;
+  }
+
+  #card-20m {
+    width: calc(50% - 6px);
+    height: auto;
+    -webkit-flex: 0 0 calc(50% - 6px);
+    flex: 0 0 calc(50% - 6px);
+    margin-bottom: 0;
+  }
+
+  .card-gmb .card-title-gmb {
+    font-size: 16px;
+  }
+
+  .card-gmb .title-en {
+    display: block;
+    font-size: 12px;
+    margin-top: 2px;
+  }
+
+  .gmb-boxes {
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    margin-top: 12px;
+  }
+
+  .gmb-box-next {
+    width: 100%;
+    -webkit-flex: 0 0 auto;
+    flex: 0 0 auto;
+    margin-right: 0;
+    margin-bottom: 8px;
+    padding: 10px 12px;
+    -webkit-justify-content: flex-start;
+    justify-content: flex-start;
+  }
+
+  .gmb-box-sub {
+    width: 100%;
+    -webkit-flex: 0 0 auto;
+    flex: 0 0 auto;
+    padding: 10px 12px;
+  }
+
+  .gmb-sub-text {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .col-right {
+    width: 100%;
+    height: auto;
+    padding: 0;
+    -webkit-flex-direction: row;
+    flex-direction: row;
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+  }
+
+  .card-clock {
+    width: 100%;
+    height: auto;
+    -webkit-flex: 0 0 100%;
+    flex: 0 0 100%;
+    margin-bottom: 12px;
+    padding: 16px 20px;
+  }
+
+  .clock-time {
+    font-size: 46px;
+    margin: 4px 0;
+  }
+
+  .card-weather {
+    width: calc(50% - 6px);
+    height: auto;
+    -webkit-flex: 0 0 calc(50% - 6px);
+    flex: 0 0 calc(50% - 6px);
+    margin-right: 12px;
+    margin-bottom: 12px;
+    padding: 16px 18px;
+  }
+
+  .card-mtr {
+    width: calc(50% - 6px);
+    height: auto;
+    -webkit-flex: 0 0 calc(50% - 6px);
+    flex: 0 0 calc(50% - 6px);
+    margin-bottom: 12px;
+    padding: 16px 18px;
+  }
+
+  .weather-line,
+  .mtr-line {
+    font-size: 14px;
+  }
+
+  .status-bar {
+    width: 100%;
+    height: auto;
+    -webkit-flex: 0 0 100%;
+    flex: 0 0 100%;
+    padding: 6px 0;
+  }
+}
+
+/* ==================== 4. Mobile Portrait (<= 767px) ==================== */
+@media screen and (max-width: 767px) {
+  html,
+  body {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .board {
+    height: auto;
+    min-height: 100%;
+    padding: 12px 12px 24px 12px;
+  }
+
+  .header {
+    height: auto;
+    -webkit-flex: 0 0 auto;
+    flex: 0 0 auto;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    -webkit-align-items: center;
+    align-items: center;
+  }
+
+  .header-left {
+    -webkit-flex: 1 1 auto;
+    flex: 1 1 auto;
+    padding-right: 8px;
+  }
+
+  .site-title {
+    font-size: 18px;
+    line-height: 1.25;
+    white-space: normal;
+  }
+
+  .site-subtitle {
+    font-size: 11px;
+    white-space: normal;
+  }
+
+  .header-right {
+    margin-left: 6px;
+  }
+
+  .theme-btn {
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+
+  .theme-btn-full {
+    display: none;
+  }
+
+  .theme-btn-short {
+    display: inline;
+  }
+
+  .main {
+    height: auto;
+    -webkit-flex: 0 0 auto;
+    flex: 0 0 auto;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+  }
+
+  .col-left,
+  .col-right {
+    width: 100%;
+    height: auto;
+    padding: 0;
+  }
+
+  .col-left {
+    margin-bottom: 12px;
+  }
+
+  .card {
+    height: auto;
+    -webkit-flex: 0 0 auto;
+    flex: 0 0 auto;
+    overflow: visible;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .card-nr533,
+  .card-gmb,
+  .card-clock,
+  .card-weather,
+  .card-mtr {
+    height: auto;
+    -webkit-flex: 0 0 auto;
+    flex: 0 0 auto;
+    padding: 14px;
+  }
+
+  .card-last {
+    margin-bottom: 0;
+  }
+
+  .card-top {
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+  }
+
+  .card-title {
+    font-size: 16px;
+    line-height: 1.3;
+  }
+
+  .card-title-gmb {
+    font-size: 16px;
+    -webkit-flex: 1 1 auto;
+    flex: 1 1 auto;
+    padding-right: 8px;
+  }
+
+  .title-en {
+    display: block;
+    font-size: 12px;
+    margin-top: 2px;
+  }
+
+  .card-top-right {
+    margin-left: 0;
+    margin-top: 6px;
+    text-align: left;
+    width: 100%;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: row;
+    flex-direction: row;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+  }
+
+  .schedule-label {
+    margin-top: 0;
+    margin-left: 8px;
+  }
+
+  .nr533-hero {
+    padding: 14px 0 12px 0;
+  }
+
+  .nr533-main-row {
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+    -webkit-align-items: flex-end;
+    align-items: flex-end;
+  }
+
+  .nr533-side-text {
+    font-size: 20px;
+    padding-bottom: 8px;
+  }
+
+  .nr533-countdown {
+    font-size: 72px;
+    margin: 0 10px;
+    letter-spacing: -2px;
+  }
+
+  .nr533-countdown.is-urgent {
+    padding: 2px 14px 6px 14px;
+    border-radius: 12px;
+  }
+
+  .nr533-countdown.is-text-status {
+    font-size: 28px;
+    line-height: 1.25;
+    margin: 2px 0;
+    letter-spacing: 0.2px;
+  }
+
+  .nr533-countdown.is-text-status.is-long {
+    font-size: 28px;
+    padding-bottom: 2px;
+  }
+
+  .nr533-countdown.is-text-status.is-departing {
+    font-size: 32px;
+    padding: 6px 16px;
+  }
+
+  .nr533-countdown.is-text-status.is-ended {
+    font-size: 26px;
+  }
+
+  .nr533-detail {
+    font-size: 14px;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.4;
+  }
+
+  .nr533-footer {
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    -webkit-align-items: flex-start;
+    align-items: flex-start;
+  }
+
+  .nr533-next-list {
+    font-size: 13px;
+    line-height: 1.45;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .nr533-source {
+    margin-left: 0;
+    margin-top: 4px;
+  }
+
+  .gmb-boxes {
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    margin-top: 10px;
+  }
+
+  .gmb-box-next {
+    width: 100%;
+    -webkit-flex: 0 0 auto;
+    flex: 0 0 auto;
+    margin-right: 0;
+    margin-bottom: 8px;
+    padding: 10px 12px;
+    -webkit-justify-content: flex-start;
+    justify-content: flex-start;
+  }
+
+  .gmb-box-sub {
+    width: 100%;
+    -webkit-flex: 0 0 auto;
+    flex: 0 0 auto;
+    padding: 10px 12px;
+  }
+
+  .gmb-next-val {
+    font-size: 24px;
+  }
+
+  .gmb-next-val.is-compact {
+    font-size: 19px;
+  }
+
+  .gmb-sub-text {
+    font-size: 14px;
+    line-height: 1.45;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .clock-date {
+    font-size: 17px;
+  }
+
+  .clock-time {
+    font-size: 38px;
+    margin: 4px 0;
+  }
+
+  .clock-service {
+    font-size: 13px;
+  }
+
+  .weather-temp {
+    font-size: 40px;
+  }
+
+  .weather-line,
+  .mtr-line {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .mtr-badge-row {
+    padding: 8px 0 6px 0;
+  }
+
+  .card-mtr {
+    margin-bottom: 8px;
+  }
+
+  .status-bar {
+    height: auto;
+    padding: 6px 0 0 0;
   }
 }
