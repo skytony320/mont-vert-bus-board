@@ -5,6 +5,18 @@
   var CFG = window.MV_CONFIG;
   var WEEKDAY_NAMES = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
   var THEME_STORAGE_KEY = 'mv_theme_mode';
+  var URGENT_WARN_CODES = {
+    'WRAIN': true,
+    'WTCSGNL': true,
+    'WTS': true,
+    'WL': true,
+    'WFNTSA': true,
+    'WTMW': true
+  };
+  var PIXEL_SHIFT_OFFSETS = [
+    [0, 0], [1, 0], [1, 1], [0, 1],
+    [-1, 1], [-1, 0], [-1, -1], [0, -1]
+  ];
 
   var dom = {};
   var state = {
@@ -12,6 +24,9 @@
     pageLoadedAt: new Date().getTime(),
     reloadedForDate: '',
     lastWeatherIconCode: null,
+    lastWarnSig: '',
+    pixelShiftIdx: 0,
+    isOffline: (typeof navigator !== 'undefined' && navigator.onLine === false),
     isRefreshing: false,
     gmbCache: {
       '20P': null,
@@ -22,7 +37,8 @@
     timers: {
       clock: null,
       transit: null,
-      weather: null
+      weather: null,
+      pixelShift: null
     }
   };
 
@@ -161,9 +177,43 @@
   }
 
   function markUpdatedNow() {
+    if (state.isOffline) {
+      return;
+    }
     var now = getHktNow();
     var ts = pad2(now.hour) + ':' + pad2(now.minute) + ':' + pad2(now.second);
     setText(dom.lastUpdated, '最後更新 ' + ts + ' · 每 30 秒自動更新');
+  }
+
+  function applyOfflineState(offline) {
+    state.isOffline = Boolean(offline);
+    if (dom.statusBar) {
+      dom.statusBar.className = state.isOffline ? 'status-bar is-offline' : 'status-bar';
+    }
+    if (state.isOffline) {
+      setText(dom.lastUpdated, '離線中 · 村巴離線表如常倒數');
+    }
+  }
+
+  function handleOffline() {
+    applyOfflineState(true);
+  }
+
+  function handleOnline() {
+    applyOfflineState(false);
+    setText(dom.lastUpdated, '網絡已恢復 · 正在同步實時資料…');
+    refreshTransit(true);
+  }
+
+  function applyPixelShift() {
+    if (!dom.board) {
+      return;
+    }
+    state.pixelShiftIdx = (state.pixelShiftIdx + 1) % PIXEL_SHIFT_OFFSETS.length;
+    var pair = PIXEL_SHIFT_OFFSETS[state.pixelShiftIdx];
+    var tx = 'translate3d(' + pair[0] + 'px, ' + pair[1] + 'px, 0)';
+    dom.board.style.webkitTransform = tx;
+    dom.board.style.transform = tx;
   }
 
   /* -------------------- Theme Controller -------------------- */
@@ -352,21 +402,48 @@
   }
 
   /* -------------------- GMB 20P & 20M Real-Time ETA -------------------- */
-  function renderGmbError(nextEl, timeEl, subEl, hasCache) {
+  function hideRemark(remarkEl) {
+    if (!remarkEl) {
+      return;
+    }
+    remarkEl.className = 'gmb-remark is-hidden';
+    setText(remarkEl, '');
+  }
+
+  function renderRemark(remarkEl, remarkText) {
+    if (!remarkEl || !remarkText) {
+      hideRemark(remarkEl);
+      return;
+    }
+    if (remarkText.indexOf('受阻') !== -1 || remarkText.indexOf('延誤') !== -1) {
+      remarkEl.className = 'gmb-remark is-warn';
+      setText(remarkEl, '受阻');
+    } else if (remarkText.indexOf('未開出') !== -1) {
+      remarkEl.className = 'gmb-remark is-muted';
+      setText(remarkEl, '未開出');
+    } else {
+      remarkEl.className = 'gmb-remark is-muted';
+      setText(remarkEl, remarkText.length > 6 ? remarkText.slice(0, 6) : remarkText);
+    }
+  }
+
+  function renderGmbError(nextEl, timeEl, remarkEl, subEl, hasCache) {
     if (hasCache) {
       return;
     }
     nextEl.className = 'gmb-next-val is-compact';
     setText(nextEl, '更新失敗');
     setText(timeEl, '');
+    hideRemark(remarkEl);
     setText(subEl, '後續：30 秒後自動重試');
   }
 
-  function renderGmbEtas(nextEl, timeEl, subEl, etas) {
+  function renderGmbEtas(nextEl, timeEl, remarkEl, subEl, etas) {
     if (!etas || etas.length === 0) {
       nextEl.className = 'gmb-next-val is-compact';
       setText(nextEl, '暫無班次');
       setText(timeEl, '');
+      hideRemark(remarkEl);
       setText(subEl, '尾班車已過或未開出');
       return;
     }
@@ -381,13 +458,18 @@
       setText(nextEl, firstDiff + ' 分鐘');
     }
     setText(timeEl, first.hhmm ? '(' + first.hhmm + ')' : '');
+    renderRemark(remarkEl, first.remark);
 
     var subParts = [];
-    var i, item, dText;
+    var i, item, dText, subStr;
     for (i = 1; i < etas.length && subParts.length < 2; i++) {
       item = etas[i];
       dText = item.diff <= 0 ? '即將' : item.diff + ' 分鐘';
-      subParts.push(dText + (item.hhmm ? ' (' + item.hhmm + ')' : ''));
+      subStr = dText + (item.hhmm ? ' (' + item.hhmm + ')' : '');
+      if (item.remark && (item.remark.indexOf('受阻') !== -1 || item.remark.indexOf('延誤') !== -1)) {
+        subStr += ' [受阻]';
+      }
+      subParts.push(subStr);
     }
 
     if (subParts.length > 0) {
@@ -397,7 +479,7 @@
     }
   }
 
-  function fetchGmbRoute(routeKey, endpoints, nextEl, timeEl, subEl, onDone) {
+  function fetchGmbRoute(routeKey, endpoints, nextEl, timeEl, remarkEl, subEl, onDone) {
     var pending = endpoints.length;
     var okCount = 0;
     var combined = [];
@@ -409,7 +491,7 @@
         return;
       }
       if (okCount === 0) {
-        renderGmbError(nextEl, timeEl, subEl, Boolean(state.gmbCache[routeKey]));
+        renderGmbError(nextEl, timeEl, remarkEl, subEl, Boolean(state.gmbCache[routeKey]));
         if (onDone) {
           onDone(false);
         }
@@ -441,7 +523,7 @@
       }
 
       state.gmbCache[routeKey] = deduped;
-      renderGmbEtas(nextEl, timeEl, subEl, deduped);
+      renderGmbEtas(nextEl, timeEl, remarkEl, subEl, deduped);
       if (onDone) {
         onDone(true);
       }
@@ -467,7 +549,8 @@
                 combined.push({
                   diff: diffVal,
                   hhmm: hhmm,
-                  ts: item.timestamp || ''
+                  ts: item.timestamp || '',
+                  remark: item.remarks_tc || ''
                 });
               }
             }
@@ -573,8 +656,82 @@
       '</svg>';
   }
 
+  function formatWarningLabel(key, info) {
+    if (!info) {
+      return '';
+    }
+    var type = info.type || '';
+    var name = info.name || '';
+    if (key === 'WRAIN') {
+      return (type ? type : '') + '暴雨警告';
+    }
+    if (key === 'WTCSGNL') {
+      return type || name || '熱帶氣旋警告';
+    }
+    if (key === 'WFIRE') {
+      return (type ? type : '') + '火災危險警告';
+    }
+    return name || type || key;
+  }
+
+  function renderWeatherWarnings(res) {
+    if (!dom.weatherWarnings || !dom.cardWeather) {
+      return;
+    }
+    var active = [];
+    var key, info, label;
+    if (res && typeof res === 'object') {
+      for (key in res) {
+        if (Object.prototype.hasOwnProperty.call(res, key)) {
+          info = res[key];
+          if (info && info.actionCode !== 'CANCEL' && (info.name || info.type)) {
+            label = formatWarningLabel(key, info);
+            if (label) {
+              active.push({
+                key: key,
+                label: label,
+                urgent: Boolean(URGENT_WARN_CODES[key])
+              });
+            }
+          }
+        }
+      }
+    }
+
+    var sigParts = [];
+    var i;
+    for (i = 0; i < active.length; i++) {
+      sigParts.push(active[i].key + ':' + active[i].label);
+    }
+    var sig = sigParts.join('|');
+    if (sig === state.lastWarnSig) {
+      return;
+    }
+    state.lastWarnSig = sig;
+
+    while (dom.weatherWarnings.firstChild) {
+      dom.weatherWarnings.removeChild(dom.weatherWarnings.firstChild);
+    }
+
+    if (active.length === 0) {
+      dom.weatherWarnings.className = 'weather-warnings is-hidden';
+      dom.cardWeather.className = 'card card-weather';
+      return;
+    }
+
+    var pill;
+    for (i = 0; i < active.length; i++) {
+      pill = document.createElement('span');
+      pill.className = active[i].urgent ? 'weather-warn-pill is-urgent' : 'weather-warn-pill';
+      pill.textContent = active[i].label;
+      dom.weatherWarnings.appendChild(pill);
+    }
+    dom.weatherWarnings.className = 'weather-warnings';
+    dom.cardWeather.className = 'card card-weather has-warnings';
+  }
+
   function fetchWeather(onDone) {
-    var pending = 2;
+    var pending = 3;
     var anyOk = false;
 
     function finishOne() {
@@ -658,6 +815,23 @@
         finishOne();
       }
     );
+
+    if (CFG.HKO.WARNSUM_URL) {
+      httpGetJSON(
+        CFG.HKO.WARNSUM_URL,
+        CFG.API_TIMEOUT_MS,
+        function (res) {
+          anyOk = true;
+          renderWeatherWarnings(res);
+          finishOne();
+        },
+        function () {
+          finishOne();
+        }
+      );
+    } else {
+      finishOne();
+    }
   }
 
   /* -------------------- MTR East Rail Line (Tai Wo) -------------------- */
@@ -759,13 +933,16 @@
       if (tasks <= 0) {
         state.isRefreshing = false;
         if (succeeded > 0) {
+          if (state.isOffline) {
+            applyOfflineState(false);
+          }
           markUpdatedNow();
         }
       }
     }
 
-    fetchGmbRoute('20P', CFG.GMB.ROUTE_20P, dom.gmb20pNext, dom.gmb20pTime, dom.gmb20pSub, checkDone);
-    fetchGmbRoute('20M', CFG.GMB.ROUTE_20M, dom.gmb20mNext, dom.gmb20mTime, dom.gmb20mSub, checkDone);
+    fetchGmbRoute('20P', CFG.GMB.ROUTE_20P, dom.gmb20pNext, dom.gmb20pTime, dom.gmb20pRemark, dom.gmb20pSub, checkDone);
+    fetchGmbRoute('20M', CFG.GMB.ROUTE_20M, dom.gmb20mNext, dom.gmb20mTime, dom.gmb20mRemark, dom.gmb20mSub, checkDone);
     fetchMtr(checkDone);
     if (includeWeather) {
       fetchWeather(checkDone);
@@ -782,6 +959,7 @@
 
   /* -------------------- Initialization -------------------- */
   function cacheDom() {
+    dom.board = byId('board');
     dom.themeToggle = byId('theme-toggle');
     dom.themeLabelFull = byId('theme-label-full');
     dom.themeLabelShort = byId('theme-label-short');
@@ -794,16 +972,20 @@
 
     dom.gmb20pNext = byId('gmb-20p-next');
     dom.gmb20pTime = byId('gmb-20p-time');
+    dom.gmb20pRemark = byId('gmb-20p-remark');
     dom.gmb20pSub = byId('gmb-20p-subsequent');
 
     dom.gmb20mNext = byId('gmb-20m-next');
     dom.gmb20mTime = byId('gmb-20m-time');
+    dom.gmb20mRemark = byId('gmb-20m-remark');
     dom.gmb20mSub = byId('gmb-20m-subsequent');
 
     dom.clockDate = byId('clock-date');
     dom.clockTime = byId('clock-time');
     dom.clockService = byId('clock-service');
 
+    dom.cardWeather = byId('card-weather');
+    dom.weatherWarnings = byId('weather-warnings');
     dom.weatherTemp = byId('weather-temp');
     dom.weatherIcon = byId('weather-icon');
     dom.weatherRange = byId('weather-range');
@@ -831,6 +1013,10 @@
         }
       }, false);
     }
+    if (window.addEventListener) {
+      window.addEventListener('offline', handleOffline, false);
+      window.addEventListener('online', handleOnline, false);
+    }
   }
 
   function init() {
@@ -845,21 +1031,34 @@
     bindEvents();
     updateClockAndShuttle();
 
-    /* Initial live data fetch */
-    refreshTransit(true);
+    if (state.isOffline) {
+      applyOfflineState(true);
+    } else {
+      refreshTransit(true);
+    }
 
     /* Managed timers */
     state.timers.clock = window.setInterval(updateClockAndShuttle, 1000);
     state.timers.transit = window.setInterval(function () {
+      if (state.isOffline) {
+        applyOfflineState(true);
+        return;
+      }
       refreshTransit(false);
     }, CFG.REFRESH_TRANSIT_MS);
     state.timers.weather = window.setInterval(function () {
+      if (state.isOffline) {
+        return;
+      }
       fetchWeather(function (ok) {
         if (ok) {
           markUpdatedNow();
         }
       });
     }, CFG.REFRESH_WEATHER_MS);
+    if (CFG.PIXEL_SHIFT_MS && CFG.PIXEL_SHIFT_MS > 0) {
+      state.timers.pixelShift = window.setInterval(applyPixelShift, CFG.PIXEL_SHIFT_MS);
+    }
   }
 
   if (document.readyState === 'loading') {

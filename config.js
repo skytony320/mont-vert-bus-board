@@ -13,6 +13,9 @@ window.MV_CONFIG = {
   AUTO_RELOAD_HOUR: 4,
   AUTO_RELOAD_MINUTE: 0,
 
+  /* Subtle anti burn-in pixel shift interval (15 min) */
+  PIXEL_SHIFT_MS: 15 * 60 * 1000,
+
   /* NR533 Resident Shuttle Bus (Mont Vert -> Tai Wo Station), 100% offline timetable */
   NR533: {
     FIRST_DEPARTURE_LABEL: '06:30',
@@ -109,6 +112,7 @@ window.MV_CONFIG = {
   HKO: {
     RHRREAD_URL: 'https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=tc',
     FND_URL: 'https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=fnd&lang=tc',
+    WARNSUM_URL: 'https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=tc',
     PSR_MAP: {
       '低': '低 (<30%)',
       '中低': '中低 (30–44%)',

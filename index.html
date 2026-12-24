@@ -9,12 +9,12 @@
   <meta name="apple-mobile-web-app-title" content="嵐山到站牌">
   <meta name="format-detection" content="telephone=no">
   <title>大埔 嵐山 Mont Vert · 到站資訊板</title>
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <link rel="icon" type="image/svg+xml" href="apple-touch-icon.svg">
-  <link rel="stylesheet" href="style.css">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261225-2">
+  <link rel="icon" type="image/svg+xml" href="apple-touch-icon.svg?v=20261225-2">
+  <link rel="stylesheet" href="style.css?v=20261225-2">
 </head>
 <body>
-  <div class="board">
+  <div id="board" class="board">
     <!-- Top Header (~10%) -->
     <header class="header">
       <div class="header-left">
@@ -66,6 +66,7 @@
               <span class="gmb-label">下一班</span>
               <span id="gmb-20p-next" class="gmb-next-val">載入中</span>
               <span id="gmb-20p-time" class="gmb-next-time"></span>
+              <span id="gmb-20p-remark" class="gmb-remark is-hidden"></span>
             </div>
             <div class="gmb-box gmb-box-sub">
               <span id="gmb-20p-subsequent" class="gmb-sub-text">後續：載入中…</span>
@@ -84,6 +85,7 @@
               <span class="gmb-label">下一班</span>
               <span id="gmb-20m-next" class="gmb-next-val">載入中</span>
               <span id="gmb-20m-time" class="gmb-next-time"></span>
+              <span id="gmb-20m-remark" class="gmb-remark is-hidden"></span>
             </div>
             <div class="gmb-box gmb-box-sub">
               <span id="gmb-20m-subsequent" class="gmb-sub-text">後續：載入中…</span>
@@ -104,6 +106,7 @@
         <!-- Weather Card -->
         <article id="card-weather" class="card card-weather">
           <div class="card-top-simple">大埔天氣 Tai Po</div>
+          <div id="weather-warnings" class="weather-warnings is-hidden" aria-live="polite"></div>
           <div class="weather-mid">
             <div id="weather-temp" class="weather-temp">--°C</div>
             <div id="weather-icon" class="weather-icon" aria-hidden="true"></div>
@@ -146,7 +149,7 @@
     </main>
   </div>
 
-  <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script src="config.js?v=20261225-2"></script>
+  <script src="app.js?v=20261225-2"></script>
 </body>
 </html>

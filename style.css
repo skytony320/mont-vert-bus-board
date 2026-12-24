@@ -543,16 +543,16 @@ body.theme-dark .gmb-box {
 }
 
 .gmb-box-next {
-  width: 40%;
-  -webkit-flex: 0 0 40%;
-  flex: 0 0 40%;
+  width: 42%;
+  -webkit-flex: 0 0 42%;
+  flex: 0 0 42%;
   margin-right: 10px;
   -webkit-justify-content: center;
   justify-content: center;
 }
 
 .gmb-box-sub {
-  width: calc(60% - 10px);
+  width: calc(58% - 10px);
   -webkit-flex: 1 1 auto;
   flex: 1 1 auto;
   -webkit-justify-content: flex-start;
@@ -572,7 +572,7 @@ body.theme-dark .gmb-label {
 }
 
 .gmb-next-val {
-  font-size: 29px;
+  font-size: 26px;
   font-weight: 900;
   line-height: 1;
   color: #111111;
@@ -587,13 +587,13 @@ body.theme-dark .gmb-next-val {
 }
 
 .gmb-next-val.is-compact {
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 800;
 }
 
 .gmb-next-time {
-  margin-left: 7px;
-  font-size: 14px;
+  margin-left: 6px;
+  font-size: 13px;
   font-weight: 700;
   color: #444444;
   white-space: nowrap;
@@ -604,6 +604,42 @@ body.theme-dark .gmb-next-val {
 
 body.theme-dark .gmb-next-time {
   color: #A0A0A0;
+}
+
+.gmb-remark {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.gmb-remark.is-hidden {
+  display: none;
+}
+
+.gmb-remark.is-warn {
+  background-color: #C62828;
+  color: #FFFFFF;
+}
+
+body.theme-dark .gmb-remark.is-warn {
+  background-color: #D32F2F;
+  color: #FFFFFF;
+}
+
+.gmb-remark.is-muted {
+  border: 1px solid #999999;
+  color: #555555;
+  background-color: transparent;
+}
+
+body.theme-dark .gmb-remark.is-muted {
+  border-color: #666666;
+  color: #AAAAAA;
 }
 
 .gmb-sub-text {
@@ -685,6 +721,64 @@ body.theme-dark .clock-service {
   -webkit-justify-content: space-between;
   justify-content: space-between;
   padding: 12px 14px;
+}
+
+.weather-warnings {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: row;
+  flex-direction: row;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.weather-warnings.is-hidden {
+  display: none;
+}
+
+.weather-warn-pill {
+  display: inline-block;
+  padding: 2px 7px;
+  margin: 2px 4px 0 0;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.25;
+  background-color: #111111;
+  color: #FFFFFF;
+  white-space: nowrap;
+}
+
+body.theme-dark .weather-warn-pill {
+  background-color: #EAEAEA;
+  color: #0D0D0D;
+}
+
+.weather-warn-pill.is-urgent {
+  background-color: #C62828;
+  color: #FFFFFF;
+}
+
+body.theme-dark .weather-warn-pill.is-urgent {
+  background-color: #D32F2F;
+  color: #FFFFFF;
+}
+
+.card-weather.has-warnings .weather-temp {
+  font-size: 36px;
+}
+
+.card-weather.has-warnings .weather-icon {
+  width: 44px;
+  height: 44px;
+  -webkit-flex: 0 0 44px;
+  flex: 0 0 44px;
+}
+
+.card-weather.has-warnings .weather-icon svg {
+  width: 44px;
+  height: 44px;
 }
 
 .weather-mid {
@@ -852,6 +946,15 @@ body.theme-dark .status-text {
   color: #888888;
 }
 
+.status-bar.is-offline .status-text {
+  color: #C62828;
+  font-weight: 800;
+}
+
+body.theme-dark .status-bar.is-offline .status-text {
+  color: #FF8A80;
+}
+
 /* ==================== 1. Old iPad / Tablet Landscape (Core Kiosk Mode) ==================== */
 @media screen and (min-width: 768px) and (orientation: landscape) {
   html,
@@ -998,6 +1101,14 @@ body.theme-dark .status-text {
 
   .clock-time {
     font-size: 46px;
+  }
+
+  .gmb-next-val {
+    font-size: 29px;
+  }
+
+  .gmb-next-time {
+    font-size: 14px;
   }
 
   .weather-temp {
