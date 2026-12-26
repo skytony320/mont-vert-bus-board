@@ -205,8 +205,33 @@
     refreshTransit(true);
   }
 
+  function isLandscapeBoard() {
+    var w = window.innerWidth || document.documentElement.clientWidth || 0;
+    var h = window.innerHeight || document.documentElement.clientHeight || 0;
+    return w >= 768 && w > h;
+  }
+
+  function syncViewportHeight() {
+    if (!dom.board) {
+      return;
+    }
+    var h = window.innerHeight || document.documentElement.clientHeight || 0;
+    if (isLandscapeBoard()) {
+      dom.board.style.height = (h >= 620 ? h : 620) + 'px';
+    } else {
+      dom.board.style.height = '';
+      dom.board.style.webkitTransform = '';
+      dom.board.style.transform = '';
+    }
+  }
+
   function applyPixelShift() {
     if (!dom.board) {
+      return;
+    }
+    if (!isLandscapeBoard()) {
+      dom.board.style.webkitTransform = '';
+      dom.board.style.transform = '';
       return;
     }
     state.pixelShiftIdx = (state.pixelShiftIdx + 1) % PIXEL_SHIFT_OFFSETS.length;
@@ -1016,6 +1041,10 @@
     if (window.addEventListener) {
       window.addEventListener('offline', handleOffline, false);
       window.addEventListener('online', handleOnline, false);
+      window.addEventListener('resize', syncViewportHeight, false);
+      window.addEventListener('orientationchange', function () {
+        window.setTimeout(syncViewportHeight, 150);
+      }, false);
     }
   }
 
@@ -1028,6 +1057,7 @@
     dom.weatherIcon.innerHTML = getWeatherSvg(60);
 
     initTheme();
+    syncViewportHeight();
     bindEvents();
     updateClockAndShuttle();
 

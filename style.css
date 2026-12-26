@@ -9,13 +9,22 @@
   box-sizing: border-box;
 }
 
-html,
-body {
+html {
   width: 100%;
   height: 100%;
   margin: 0;
   padding: 0;
-  overflow: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   -webkit-text-size-adjust: 100%;
   background-color: #F5F5F5;
   color: #111111;
@@ -146,36 +155,38 @@ body.theme-dark .theme-btn:active {
 
 /* ==================== Main Area (~90%) ==================== */
 .main {
-  -webkit-flex: 1 1 auto;
-  flex: 1 1 auto;
-  height: calc(100% - 82px);
+  -webkit-flex: 1 1 0px;
+  flex: 1 1 0px;
+  height: auto;
   display: -webkit-flex;
   display: flex;
   -webkit-flex-direction: row;
   flex-direction: row;
+  -webkit-align-items: stretch;
+  align-items: stretch;
   min-height: 0;
 }
 
 .col-left {
   width: 68%;
-  height: 100%;
   padding-right: 7px;
   display: -webkit-flex;
   display: flex;
   -webkit-flex-direction: column;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
 }
 
 .col-right {
   width: 32%;
-  height: 100%;
   padding-left: 7px;
   display: -webkit-flex;
   display: flex;
   -webkit-flex-direction: column;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
 }
 
 /* ==================== Base Card & Badges ==================== */
@@ -313,9 +324,10 @@ body.theme-dark .badge-warn {
 
 /* ==================== Left Col Card 1: NR533 (~54%) ==================== */
 .card-nr533 {
-  height: calc(54% - 8px);
-  -webkit-flex: 0 0 calc(54% - 8px);
-  flex: 0 0 calc(54% - 8px);
+  height: auto;
+  -webkit-flex: 54 1 0px;
+  flex: 54 1 0px;
+  margin-bottom: 12px;
   -webkit-justify-content: space-between;
   justify-content: space-between;
   padding: 16px 20px 14px 20px;
@@ -501,12 +513,17 @@ body.theme-dark .nr533-source {
 
 /* ==================== Left Col Cards 2 & 3: GMB 20P / 20M (~23% each) ==================== */
 .card-gmb {
-  height: calc(23% - 8px);
-  -webkit-flex: 0 0 calc(23% - 8px);
-  flex: 0 0 calc(23% - 8px);
+  height: auto;
+  -webkit-flex: 23 1 0px;
+  flex: 23 1 0px;
+  margin-bottom: 12px;
   -webkit-justify-content: space-between;
   justify-content: space-between;
   padding: 12px 18px 14px 18px;
+}
+
+.card-gmb.card-last {
+  margin-bottom: 0;
 }
 
 .gmb-boxes {
@@ -547,14 +564,16 @@ body.theme-dark .gmb-box {
   -webkit-flex: 0 0 42%;
   flex: 0 0 42%;
   margin-right: 10px;
+  min-height: 44px;
   -webkit-justify-content: center;
   justify-content: center;
 }
 
 .gmb-box-sub {
-  width: calc(58% - 10px);
-  -webkit-flex: 1 1 auto;
-  flex: 1 1 auto;
+  width: auto;
+  -webkit-flex: 1 1 0px;
+  flex: 1 1 0px;
+  min-height: 44px;
   -webkit-justify-content: flex-start;
   justify-content: flex-start;
 }
@@ -660,9 +679,10 @@ body.theme-dark .gmb-sub-text {
 
 /* ==================== Right Col Cards ==================== */
 .card-clock {
-  height: calc(27% - 8px);
-  -webkit-flex: 0 0 calc(27% - 8px);
-  flex: 0 0 calc(27% - 8px);
+  height: auto;
+  -webkit-flex: 28 1 0px;
+  flex: 28 1 0px;
+  margin-bottom: 10px;
   -webkit-justify-content: space-between;
   justify-content: space-between;
   -webkit-align-items: center;
@@ -715,9 +735,10 @@ body.theme-dark .clock-service {
 }
 
 .card-weather {
-  height: calc(35% - 8px);
-  -webkit-flex: 0 0 calc(35% - 8px);
-  flex: 0 0 calc(35% - 8px);
+  height: auto;
+  -webkit-flex: 38 1 0px;
+  flex: 38 1 0px;
+  margin-bottom: 10px;
   -webkit-justify-content: space-between;
   justify-content: space-between;
   padding: 12px 14px;
@@ -854,9 +875,9 @@ body.theme-dark .weather-line {
 }
 
 .card-mtr {
-  height: calc(33% - 12px);
-  -webkit-flex: 0 0 calc(33% - 12px);
-  flex: 0 0 calc(33% - 12px);
+  height: auto;
+  -webkit-flex: 34 1 0px;
+  flex: 34 1 0px;
   -webkit-justify-content: space-between;
   justify-content: space-between;
   padding: 12px 14px;
@@ -909,10 +930,10 @@ body.theme-dark .mtr-line {
 
 /* ==================== Bottom Status Row (~5%) ==================== */
 .status-bar {
-  height: 5%;
+  height: 22px;
   min-height: 22px;
-  -webkit-flex: 1 1 auto;
-  flex: 1 1 auto;
+  -webkit-flex: 0 0 22px;
+  flex: 0 0 22px;
   display: -webkit-flex;
   display: flex;
   -webkit-justify-content: center;
@@ -957,17 +978,23 @@ body.theme-dark .status-bar.is-offline .status-text {
 
 /* ==================== 1. Old iPad / Tablet Landscape (Core Kiosk Mode) ==================== */
 @media screen and (min-width: 768px) and (orientation: landscape) {
-  html,
+  html {
+    width: 100%;
+    height: 100%;
+  }
+
   body {
     width: 100%;
     height: 100%;
-    height: 100vh;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .board {
     width: 100%;
     height: 100%;
+    min-height: 620px;
     padding: 14px 18px;
   }
 
@@ -999,15 +1026,11 @@ body.theme-dark .status-bar.is-offline .status-text {
   }
 
   .header {
-    height: 56px;
-    -webkit-flex: 0 0 56px;
-    flex: 0 0 56px;
-    margin-bottom: 10px;
-    padding-bottom: 8px;
-  }
-
-  .main {
-    height: calc(100% - 66px);
+    height: 54px;
+    -webkit-flex: 0 0 54px;
+    flex: 0 0 54px;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
   }
 
   .site-title {
@@ -1015,24 +1038,50 @@ body.theme-dark .status-bar.is-offline .status-text {
   }
 
   .card {
-    padding: 10px 14px;
-    margin-bottom: 9px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
   }
 
   .card-nr533 {
-    height: calc(54% - 6px);
-    -webkit-flex: 0 0 calc(54% - 6px);
-    flex: 0 0 calc(54% - 6px);
+    padding: 10px 14px;
+    margin-bottom: 8px;
   }
 
   .card-gmb {
-    height: calc(23% - 6px);
-    -webkit-flex: 0 0 calc(23% - 6px);
-    flex: 0 0 calc(23% - 6px);
+    padding: 9px 12px;
+    margin-bottom: 8px;
+  }
+
+  .card-gmb.card-last {
+    margin-bottom: 0;
+  }
+
+  .card-clock,
+  .card-weather,
+  .card-mtr {
+    padding: 9px 12px;
+    margin-bottom: 8px;
+  }
+
+  .card-mtr {
+    margin-bottom: 4px;
+  }
+
+  .gmb-boxes {
+    margin-top: 6px;
+  }
+
+  .gmb-box {
+    padding: 6px 10px;
+  }
+
+  .gmb-box-next,
+  .gmb-box-sub {
+    min-height: 38px;
   }
 
   .nr533-countdown {
-    font-size: 98px;
+    font-size: 92px;
   }
 
   .nr533-countdown.is-text-status {
@@ -1044,16 +1093,82 @@ body.theme-dark .status-bar.is-offline .status-text {
   }
 
   .nr533-side-text {
-    font-size: 26px;
+    font-size: 24px;
     padding-bottom: 10px;
+  }
+
+  .nr533-detail {
+    margin-top: 6px;
+    font-size: 15px;
+  }
+
+  .nr533-footer {
+    padding-top: 6px;
+  }
+
+  .clock-date {
+    font-size: 16px;
   }
 
   .clock-time {
     font-size: 34px;
   }
 
+  .clock-service {
+    font-size: 11.5px;
+  }
+
   .weather-temp {
     font-size: 36px;
+  }
+
+  .weather-icon {
+    width: 44px;
+    height: 44px;
+    -webkit-flex: 0 0 44px;
+    flex: 0 0 44px;
+  }
+
+  .weather-icon svg {
+    width: 44px;
+    height: 44px;
+  }
+
+  .weather-warnings {
+    margin-top: 2px;
+  }
+
+  .weather-warn-pill {
+    font-size: 10px;
+    padding: 1px 5px;
+    margin: 2px 3px 0 0;
+  }
+
+  .card-weather.has-warnings .weather-temp {
+    font-size: 30px;
+  }
+
+  .card-weather.has-warnings .weather-icon {
+    width: 38px;
+    height: 38px;
+    -webkit-flex: 0 0 38px;
+    flex: 0 0 38px;
+  }
+
+  .card-weather.has-warnings .weather-icon svg {
+    width: 38px;
+    height: 38px;
+  }
+
+  .weather-line,
+  .mtr-line {
+    font-size: 12px;
+    line-height: 1.32;
+  }
+
+  .mtr-status-badge {
+    font-size: 13px;
+    padding: 4px 10px;
   }
 
   .gmb-next-val {
@@ -1121,9 +1236,13 @@ body.theme-dark .status-bar.is-offline .status-text {
   }
 }
 
-/* ==================== 3. iPad / Tablet Portrait (768px - 1024px) ==================== */
-@media screen and (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
-  html,
+/* ==================== 3. iPad / Tablet Portrait (>= 768px portrait, all iPad sizes) ==================== */
+@media screen and (min-width: 768px) and (orientation: portrait) {
+  html {
+    height: auto;
+    overflow: visible;
+  }
+
   body {
     height: auto;
     min-height: 100%;
@@ -1163,6 +1282,8 @@ body.theme-dark .status-bar.is-offline .status-text {
     flex-direction: row;
     -webkit-flex-wrap: wrap;
     flex-wrap: wrap;
+    -webkit-align-items: stretch;
+    align-items: stretch;
   }
 
   .card-nr533 {
@@ -1195,19 +1316,19 @@ body.theme-dark .status-bar.is-offline .status-text {
   }
 
   #card-20p {
-    width: calc(50% - 6px);
+    width: 49%;
     height: auto;
-    -webkit-flex: 0 0 calc(50% - 6px);
-    flex: 0 0 calc(50% - 6px);
-    margin-right: 12px;
+    -webkit-flex: 0 0 49%;
+    flex: 0 0 49%;
+    margin-right: 2%;
     margin-bottom: 0;
   }
 
   #card-20m {
-    width: calc(50% - 6px);
+    width: 49%;
     height: auto;
-    -webkit-flex: 0 0 calc(50% - 6px);
-    flex: 0 0 calc(50% - 6px);
+    -webkit-flex: 0 0 49%;
+    flex: 0 0 49%;
     margin-bottom: 0;
   }
 
@@ -1229,6 +1350,7 @@ body.theme-dark .status-bar.is-offline .status-text {
 
   .gmb-box-next {
     width: 100%;
+    min-height: 48px;
     -webkit-flex: 0 0 auto;
     flex: 0 0 auto;
     margin-right: 0;
@@ -1240,6 +1362,7 @@ body.theme-dark .status-bar.is-offline .status-text {
 
   .gmb-box-sub {
     width: 100%;
+    min-height: 48px;
     -webkit-flex: 0 0 auto;
     flex: 0 0 auto;
     padding: 10px 12px;
@@ -1261,6 +1384,8 @@ body.theme-dark .status-bar.is-offline .status-text {
     flex-direction: row;
     -webkit-flex-wrap: wrap;
     flex-wrap: wrap;
+    -webkit-align-items: stretch;
+    align-items: stretch;
   }
 
   .card-clock {
@@ -1278,20 +1403,20 @@ body.theme-dark .status-bar.is-offline .status-text {
   }
 
   .card-weather {
-    width: calc(50% - 6px);
+    width: 49%;
     height: auto;
-    -webkit-flex: 0 0 calc(50% - 6px);
-    flex: 0 0 calc(50% - 6px);
-    margin-right: 12px;
+    -webkit-flex: 0 0 49%;
+    flex: 0 0 49%;
+    margin-right: 2%;
     margin-bottom: 12px;
     padding: 16px 18px;
   }
 
   .card-mtr {
-    width: calc(50% - 6px);
+    width: 49%;
     height: auto;
-    -webkit-flex: 0 0 calc(50% - 6px);
-    flex: 0 0 calc(50% - 6px);
+    -webkit-flex: 0 0 49%;
+    flex: 0 0 49%;
     margin-bottom: 12px;
     padding: 16px 18px;
   }
@@ -1312,7 +1437,11 @@ body.theme-dark .status-bar.is-offline .status-text {
 
 /* ==================== 4. Mobile Portrait (<= 767px) ==================== */
 @media screen and (max-width: 767px) {
-  html,
+  html {
+    height: auto;
+    overflow: visible;
+  }
+
   body {
     height: auto;
     min-height: 100%;
