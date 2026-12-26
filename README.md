@@ -20,10 +20,15 @@
 | 20P（早上班次） | 06:00–09:00 | `2001461` | `1` | `1` | `20006957` | 鳳園 |
 | 20M | 全日 | `2001463` | `1` | `1` | `20006957` | 鳳園 |
 
+## 線上網址
+
+- **主要短網址（Cloudflare Pages · 自動同步 `main`）**：https://montvert.pages.dev
+- **備援網址（GitHub Pages）**：https://skytony320.github.io/mont-vert-bus-board/
+
 ## 在舊款 iPad 加入主畫面（全螢幕長開）
 
 1. 用 iPad Safari 開啟網站網址：
-   `https://skytony320.github.io/mont-vert-bus-board/`
+   `https://montvert.pages.dev`
 2. 點擊工具列「分享」圖示 → 選擇 **「加入主畫面」**。
 3. 從主畫面開啟「嵐山到站牌」，並於 iPad 設定將「自動鎖定」設為「永不」（建議插電及調低適當亮度）。
 
