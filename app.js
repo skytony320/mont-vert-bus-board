@@ -4,7 +4,10 @@
 
   var CFG = window.MV_CONFIG;
   var WEEKDAY_NAMES = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+  var WEEKDAY_NAMES_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var MONTH_NAMES_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var THEME_STORAGE_KEY = 'mv_theme_mode';
+  var LANG_STORAGE_KEY = 'mv_lang';
   var URGENT_WARN_CODES = {
     'WRAIN': true,
     'WTCSGNL': true,
@@ -20,11 +23,13 @@
 
   var dom = {};
   var state = {
+    lang: 'zh', /* default: Traditional Chinese ('zh' | 'en') */
     themePref: 'auto', /* 'auto' | 'light' | 'dark' */
     pageLoadedAt: new Date().getTime(),
     reloadedForDate: '',
     lastWeatherIconCode: null,
     lastWarnSig: '',
+    lastUpdatedTs: '',
     pixelShiftIdx: 0,
     isOffline: (typeof navigator !== 'undefined' && navigator.onLine === false),
     isRefreshing: false,
@@ -32,6 +37,7 @@
       '20P': null,
       '20M': null
     },
+    mtrCache: null,
     weekdaySchedule: [],
     holidaySchedule: [],
     timers: {
@@ -41,6 +47,11 @@
       pixelShift: null
     }
   };
+
+  function t(key) {
+    var dict = CFG.I18N && CFG.I18N[state.lang] ? CFG.I18N[state.lang] : CFG.I18N.zh;
+    return dict && dict[key] !== undefined ? dict[key] : key;
+  }
 
   /* -------------------- Utilities -------------------- */
   function pad2(n) {
@@ -171,9 +182,12 @@
     if (mins > 99) {
       var h = Math.floor(mins / 60);
       var r = mins % 60;
+      if (state.lang === 'en') {
+        return h + 'h ' + r + 'm';
+      }
       return h + '小時' + r + '分';
     }
-    return mins + '分鐘';
+    return state.lang === 'en' ? mins + 'm' : mins + '分鐘';
   }
 
   function markUpdatedNow() {
@@ -181,8 +195,18 @@
       return;
     }
     var now = getHktNow();
-    var ts = pad2(now.hour) + ':' + pad2(now.minute) + ':' + pad2(now.second);
-    setText(dom.lastUpdated, '最後更新 ' + ts + ' · 每 30 秒自動更新');
+    state.lastUpdatedTs = pad2(now.hour) + ':' + pad2(now.minute) + ':' + pad2(now.second);
+    setText(dom.lastUpdated, t('updatedPrefix') + state.lastUpdatedTs + t('updatedSuffix'));
+  }
+
+  function refreshStatusBarText() {
+    if (state.isOffline) {
+      setText(dom.lastUpdated, t('offlineText'));
+    } else if (state.lastUpdatedTs) {
+      setText(dom.lastUpdated, t('updatedPrefix') + state.lastUpdatedTs + t('updatedSuffix'));
+    } else {
+      setText(dom.lastUpdated, t('updatedPrefix') + '--:--:--' + t('updatedSuffix'));
+    }
   }
 
   function applyOfflineState(offline) {
@@ -191,7 +215,7 @@
       dom.statusBar.className = state.isOffline ? 'status-bar is-offline' : 'status-bar';
     }
     if (state.isOffline) {
-      setText(dom.lastUpdated, '離線中 · 村巴離線表如常倒數');
+      setText(dom.lastUpdated, t('offlineText'));
     }
   }
 
@@ -201,7 +225,7 @@
 
   function handleOnline() {
     applyOfflineState(false);
-    setText(dom.lastUpdated, '網絡已恢復 · 正在同步實時資料…');
+    setText(dom.lastUpdated, t('backOnlineText'));
     refreshTransit(true);
   }
 
@@ -266,15 +290,105 @@
     return document.body.className.indexOf('theme-dark') !== -1;
   }
 
-  function setDarkActive(dark) {
-    if (dark) {
-      document.body.className = 'theme-dark';
-      setText(dom.themeLabelFull, '◐ 夜間模式 · 切換日間');
-      setText(dom.themeLabelShort, '◐ 日間');
+  function updateThemeButtonLabels() {
+    if (isDarkActive()) {
+      setText(dom.themeLabelFull, t('themeDarkFull'));
+      setText(dom.themeLabelShort, t('themeDarkShort'));
     } else {
-      document.body.className = '';
-      setText(dom.themeLabelFull, '◐ E-ink / 日夜模式');
-      setText(dom.themeLabelShort, '◐ 日夜');
+      setText(dom.themeLabelFull, t('themeLightFull'));
+      setText(dom.themeLabelShort, t('themeLightShort'));
+    }
+  }
+
+  function setDarkActive(dark) {
+    document.body.className = dark ? 'theme-dark' : '';
+    updateThemeButtonLabels();
+  }
+
+  /* -------------------- Language Controller (default: zh) -------------------- */
+  function getQueryLang() {
+    var search = window.location && window.location.search ? window.location.search : '';
+    var m = search.match(/[?&]lang=(en|zh)(?:&|$)/i);
+    return m && m[1] ? m[1].toLowerCase() : '';
+  }
+
+  function readStoredLang() {
+    try {
+      var val = window.localStorage.getItem(LANG_STORAGE_KEY);
+      if (val === 'en' || val === 'zh') {
+        return val;
+      }
+    } catch (e) {
+      /* Ignore storage restrictions */
+    }
+    return '';
+  }
+
+  function saveLang(val) {
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, val);
+    } catch (e) {
+      /* Ignore storage restrictions */
+    }
+  }
+
+  function applyStaticLabels() {
+    document.documentElement.lang = state.lang === 'en' ? 'en' : 'zh-HK';
+    document.title = t('pageTitle');
+    setText(dom.siteTitle, t('siteTitle'));
+    setText(dom.siteSubtitle, t('siteSubtitle'));
+    setText(dom.langToggle, t('langToggle'));
+    updateThemeButtonLabels();
+
+    setText(dom.nr533Title, t('nr533Title'));
+    setText(dom.nr533TitleEn, t('nr533TitleEn'));
+    setText(dom.nr533Badge, t('nr533Badge'));
+    setText(dom.nr533Source, t('nr533Source'));
+
+    setText(dom.gmb20pTitle, t('gmb20pTitle'));
+    setText(dom.gmb20pTitleEn, t('gmb20pTitleEn'));
+    setText(dom.gmb20pBadge, t('liveApiBadge'));
+    setText(dom.gmb20pLabel, t('nextLabel'));
+
+    setText(dom.gmb20mTitle, t('gmb20mTitle'));
+    setText(dom.gmb20mTitleEn, t('gmb20mTitleEn'));
+    setText(dom.gmb20mBadge, t('liveApiBadge'));
+    setText(dom.gmb20mLabel, t('nextLabel'));
+
+    setText(dom.weatherTitle, t('weatherTitle'));
+    setText(dom.mtrTitle, t('mtrTitle'));
+  }
+
+  function initLang() {
+    state.lang = getQueryLang() || readStoredLang() || 'zh';
+    applyStaticLabels();
+  }
+
+  function toggleLang() {
+    state.lang = state.lang === 'en' ? 'zh' : 'en';
+    saveLang(state.lang);
+    applyStaticLabels();
+    updateClockAndShuttle();
+
+    if (state.gmbCache['20P'] !== null) {
+      renderGmbEtas(dom.gmb20pNext, dom.gmb20pTime, dom.gmb20pRemark, dom.gmb20pSub, state.gmbCache['20P']);
+    }
+    if (state.gmbCache['20M'] !== null) {
+      renderGmbEtas(dom.gmb20mNext, dom.gmb20mTime, dom.gmb20mRemark, dom.gmb20mSub, state.gmbCache['20M']);
+    }
+    if (state.mtrCache !== null) {
+      renderMtrData(state.mtrCache);
+    }
+    refreshStatusBarText();
+
+    /* Refresh HKO weather/warnings immediately in the newly selected language */
+    state.lastWarnSig = '';
+    if (!state.isOffline) {
+      fetchWeather(function (ok) {
+        if (ok) {
+          markUpdatedNow();
+        }
+      });
     }
   }
 
@@ -310,9 +424,11 @@
   /* -------------------- Clock & NR533 Offline Countdown -------------------- */
   function updateClockAndShuttle() {
     var now = getHktNow();
-    var holidayName = CFG.HK_HOLIDAYS[now.dateKey] || '';
+    var holidayZh = CFG.HK_HOLIDAYS[now.dateKey] || '';
+    var holidayEn = (CFG.HK_HOLIDAYS_EN && CFG.HK_HOLIDAYS_EN[now.dateKey]) ? CFG.HK_HOLIDAYS_EN[now.dateKey] : holidayZh;
+    var holidayName = state.lang === 'en' ? holidayEn : holidayZh;
     var isWeekend = now.weekday === 0 || now.weekday === 6;
-    var isHolidayOrWeekend = Boolean(holidayName) || isWeekend;
+    var isHolidayOrWeekend = Boolean(holidayZh) || isWeekend;
 
     /* Daily 04:00 HKT reload safeguard against long-running iPad memory leaks */
     if (
@@ -330,21 +446,25 @@
     applyAutoThemeIfNeeded(now);
 
     /* Clock Card */
-    setText(dom.clockDate, pad2(now.month) + ' / ' + pad2(now.day) + ' ' + WEEKDAY_NAMES[now.weekday]);
+    if (state.lang === 'en') {
+      setText(dom.clockDate, MONTH_NAMES_EN[now.month - 1] + ' ' + now.day + ' · ' + WEEKDAY_NAMES_EN[now.weekday]);
+    } else {
+      setText(dom.clockDate, pad2(now.month) + ' / ' + pad2(now.day) + ' ' + WEEKDAY_NAMES[now.weekday]);
+    }
     setText(dom.clockTime, pad2(now.hour) + ':' + pad2(now.minute) + ':' + pad2(now.second));
     if (holidayName) {
-      setText(dom.clockService, holidayName + '（公眾假期）');
+      setText(dom.clockService, holidayName + t('holidaySuffix'));
     } else if (isWeekend) {
-      setText(dom.clockService, '週末假期時間表');
+      setText(dom.clockService, t('weekendService'));
     } else {
-      setText(dom.clockService, '今日正常服務（平日）');
+      setText(dom.clockService, t('weekdayService'));
     }
 
     /* NR533 Schedule Selection */
     var schedule = isHolidayOrWeekend ? state.holidaySchedule : state.weekdaySchedule;
     setText(
       dom.nr533ScheduleType,
-      isHolidayOrWeekend ? '星期六、日及公眾假期時間表' : '星期一至五時間表'
+      isHolidayOrWeekend ? t('scheduleHoliday') : t('scheduleWeekday')
     );
 
     var nextIdx = -1;
@@ -360,9 +480,9 @@
       dom.nr533Prefix.className = 'nr533-side-text is-hidden';
       dom.nr533Unit.className = 'nr533-side-text is-hidden';
       dom.nr533Countdown.className = 'nr533-countdown is-text-status is-ended';
-      setText(dom.nr533Countdown, '今日尾班車已開出');
-      setText(dom.nr533Detail, '明日頭班車 ' + CFG.NR533.FIRST_DEPARTURE_LABEL);
-      setText(dom.nr533NextList, '後續班次：明日 ' + CFG.NR533.FIRST_DEPARTURE_LABEL + ' 頭班車');
+      setText(dom.nr533Countdown, t('ended'));
+      setText(dom.nr533Detail, t('tomorrowFirst') + CFG.NR533.FIRST_DEPARTURE_LABEL);
+      setText(dom.nr533NextList, t('tomorrowFirstFooter') + CFG.NR533.FIRST_DEPARTURE_LABEL + t('tomorrowFirstSuffix'));
       return;
     }
 
@@ -371,18 +491,18 @@
     var detailParts = [];
 
     if (!isHolidayOrWeekend && nextBus.timeStr === '16:30' && diffSec > 99 * 60) {
-      detailParts.push('下午首班 16:30');
+      detailParts.push(t('afternoonFirst') + '16:30');
     } else {
-      detailParts.push('預計開出 ' + nextBus.timeStr);
+      detailParts.push(t('estDep') + nextBus.timeStr);
     }
 
     if (diffSec < 60) {
       dom.nr533Prefix.className = 'nr533-side-text';
       dom.nr533Unit.className = 'nr533-side-text is-hidden';
       dom.nr533Countdown.className = 'nr533-countdown is-text-status is-departing';
-      setText(dom.nr533Prefix, '下一班');
-      setText(dom.nr533Countdown, '即將開出');
-      detailParts.push('不足 1 分鐘');
+      setText(dom.nr533Prefix, t('nextLabel'));
+      setText(dom.nr533Countdown, t('departing'));
+      detailParts.push(t('lessThanMin'));
     } else {
       var mins = Math.ceil(diffSec / 60);
       if (mins > 99) {
@@ -391,23 +511,27 @@
         dom.nr533Prefix.className = 'nr533-side-text';
         dom.nr533Unit.className = 'nr533-side-text is-hidden';
         dom.nr533Countdown.className = 'nr533-countdown is-text-status is-long';
-        setText(dom.nr533Prefix, '下一班');
-        setText(dom.nr533Countdown, hrs + ' 小時 ' + rem + ' 分');
+        setText(dom.nr533Prefix, t('nextLabel'));
+        if (state.lang === 'en') {
+          setText(dom.nr533Countdown, hrs + ' hr ' + rem + ' min');
+        } else {
+          setText(dom.nr533Countdown, hrs + ' 小時 ' + rem + ' 分');
+        }
       } else {
         dom.nr533Prefix.className = 'nr533-side-text';
         dom.nr533Unit.className = 'nr533-side-text';
         dom.nr533Countdown.className = mins <= 5 ? 'nr533-countdown is-urgent' : 'nr533-countdown';
-        setText(dom.nr533Prefix, '下一班');
+        setText(dom.nr533Prefix, t('nextLabel'));
         setText(dom.nr533Countdown, '' + mins);
-        setText(dom.nr533Unit, '分鐘');
+        setText(dom.nr533Unit, t('minUnit'));
       }
     }
 
     if (nextBus.hasHash) {
-      detailParts.push('經廣福道停車點');
+      detailParts.push(t('viaKwongFuk'));
     }
     if (nextBus.hasCaret) {
-      detailParts.push('特定班次 (^)');
+      detailParts.push(t('specialTrip'));
     }
     setText(dom.nr533Detail, detailParts.join(' · '));
 
@@ -420,9 +544,9 @@
       subArr.push(subBus.timeStr + ' (' + formatDurationShort(subMins) + ')');
     }
     if (subArr.length > 0) {
-      setText(dom.nr533NextList, '後續班次：' + subArr.join(' | '));
+      setText(dom.nr533NextList, t('laterPrefix') + subArr.join(' | '));
     } else {
-      setText(dom.nr533NextList, '後續班次：今日最後一班');
+      setText(dom.nr533NextList, t('lastBusToday'));
     }
   }
 
@@ -435,20 +559,27 @@
     setText(remarkEl, '');
   }
 
-  function renderRemark(remarkEl, remarkText) {
-    if (!remarkEl || !remarkText) {
+  function renderRemark(remarkEl, etaItem) {
+    if (!remarkEl || !etaItem) {
       hideRemark(remarkEl);
       return;
     }
-    if (remarkText.indexOf('受阻') !== -1 || remarkText.indexOf('延誤') !== -1) {
+    var remarkTc = etaItem.remarkTc || '';
+    var remarkEn = etaItem.remarkEn || '';
+    var display = state.lang === 'en' ? (remarkEn || remarkTc) : (remarkTc || remarkEn);
+    if (!display) {
+      hideRemark(remarkEl);
+      return;
+    }
+    if (remarkTc.indexOf('受阻') !== -1 || remarkTc.indexOf('延誤') !== -1 || remarkEn.toLowerCase().indexOf('delay') !== -1) {
       remarkEl.className = 'gmb-remark is-warn';
-      setText(remarkEl, '受阻');
-    } else if (remarkText.indexOf('未開出') !== -1) {
+      setText(remarkEl, t('gmbDelayed'));
+    } else if (remarkTc.indexOf('未開出') !== -1 || remarkEn.toLowerCase().indexOf('scheduled') !== -1) {
       remarkEl.className = 'gmb-remark is-muted';
-      setText(remarkEl, '未開出');
+      setText(remarkEl, t('gmbScheduled'));
     } else {
       remarkEl.className = 'gmb-remark is-muted';
-      setText(remarkEl, remarkText.length > 6 ? remarkText.slice(0, 6) : remarkText);
+      setText(remarkEl, display.length > 10 ? display.slice(0, 10) : display);
     }
   }
 
@@ -457,19 +588,19 @@
       return;
     }
     nextEl.className = 'gmb-next-val is-compact';
-    setText(nextEl, '更新失敗');
+    setText(nextEl, t('gmbUpdateFail'));
     setText(timeEl, '');
     hideRemark(remarkEl);
-    setText(subEl, '後續：30 秒後自動重試');
+    setText(subEl, t('gmbRetry'));
   }
 
   function renderGmbEtas(nextEl, timeEl, remarkEl, subEl, etas) {
     if (!etas || etas.length === 0) {
       nextEl.className = 'gmb-next-val is-compact';
-      setText(nextEl, '暫無班次');
+      setText(nextEl, t('gmbNoService'));
       setText(timeEl, '');
       hideRemark(remarkEl);
-      setText(subEl, '尾班車已過或未開出');
+      setText(subEl, t('gmbEndedOrNotStarted'));
       return;
     }
 
@@ -477,30 +608,33 @@
     var firstDiff = typeof first.diff === 'number' ? first.diff : 0;
     if (firstDiff <= 0) {
       nextEl.className = 'gmb-next-val is-compact';
-      setText(nextEl, '即將到站');
+      setText(nextEl, t('gmbArriving'));
     } else {
       nextEl.className = 'gmb-next-val';
-      setText(nextEl, firstDiff + ' 分鐘');
+      setText(nextEl, firstDiff + ' ' + t('minUnit'));
     }
     setText(timeEl, first.hhmm ? '(' + first.hhmm + ')' : '');
-    renderRemark(remarkEl, first.remark);
+    renderRemark(remarkEl, first);
 
     var subParts = [];
     var i, item, dText, subStr;
     for (i = 1; i < etas.length && subParts.length < 2; i++) {
       item = etas[i];
-      dText = item.diff <= 0 ? '即將' : item.diff + ' 分鐘';
+      dText = item.diff <= 0 ? t('gmbArrivingShort') : item.diff + ' ' + t('minUnit');
       subStr = dText + (item.hhmm ? ' (' + item.hhmm + ')' : '');
-      if (item.remark && (item.remark.indexOf('受阻') !== -1 || item.remark.indexOf('延誤') !== -1)) {
-        subStr += ' [受阻]';
+      if (
+        (item.remarkTc && (item.remarkTc.indexOf('受阻') !== -1 || item.remarkTc.indexOf('延誤') !== -1)) ||
+        (item.remarkEn && item.remarkEn.toLowerCase().indexOf('delay') !== -1)
+      ) {
+        subStr += ' [' + t('gmbDelayed') + ']';
       }
       subParts.push(subStr);
     }
 
     if (subParts.length > 0) {
-      setText(subEl, '後續：' + subParts.join(' | '));
+      setText(subEl, t('gmbLaterPrefix') + subParts.join(' | '));
     } else {
-      setText(subEl, '後續：暫無更多班次');
+      setText(subEl, t('gmbNoMore'));
     }
   }
 
@@ -575,7 +709,8 @@
                   diff: diffVal,
                   hhmm: hhmm,
                   ts: item.timestamp || '',
-                  remark: item.remarks_tc || ''
+                  remarkTc: item.remarks_tc || '',
+                  remarkEn: item.remarks_en || ''
                 });
               }
             }
@@ -687,6 +822,18 @@
     }
     var type = info.type || '';
     var name = info.name || '';
+    if (state.lang === 'en') {
+      if (key === 'WRAIN') {
+        return (type ? type + ' ' : '') + 'Rainstorm Warning';
+      }
+      if (key === 'WTCSGNL') {
+        return type || name || 'Tropical Cyclone Warning';
+      }
+      if (key === 'WFIRE') {
+        return (type ? type + ' ' : '') + (name || 'Fire Danger Warning');
+      }
+      return name || type || key;
+    }
     if (key === 'WRAIN') {
       return (type ? type : '') + '暴雨警告';
     }
@@ -758,6 +905,13 @@
   function fetchWeather(onDone) {
     var pending = 3;
     var anyOk = false;
+    var reqLang = state.lang;
+    var rhrUrl = reqLang === 'en' ? CFG.HKO.RHRREAD_URL_EN : CFG.HKO.RHRREAD_URL;
+    var fndUrl = reqLang === 'en' ? CFG.HKO.FND_URL_EN : CFG.HKO.FND_URL;
+    var warnUrl = reqLang === 'en' ? CFG.HKO.WARNSUM_URL_EN : CFG.HKO.WARNSUM_URL;
+    var targetPlace = reqLang === 'en' ? 'Tai Po' : '大埔';
+    var fallbackPlace = reqLang === 'en' ? 'Hong Kong Observatory' : '香港天文台';
+    var psrMap = reqLang === 'en' ? CFG.HKO.PSR_MAP_EN : CFG.HKO.PSR_MAP;
 
     function finishOne() {
       pending--;
@@ -767,9 +921,13 @@
     }
 
     httpGetJSON(
-      CFG.HKO.RHRREAD_URL,
+      rhrUrl,
       CFG.API_TIMEOUT_MS,
       function (res) {
+        if (reqLang !== state.lang) {
+          finishOne();
+          return;
+        }
         anyOk = true;
         if (res && res.temperature && res.temperature.data && res.temperature.data.length) {
           var tData = res.temperature.data;
@@ -778,13 +936,13 @@
           var i;
           for (i = 0; i < tData.length; i++) {
             sum += tData[i].value;
-            if (tData[i].place === '大埔') {
+            if (tData[i].place === targetPlace) {
               chosen = tData[i].value;
             }
           }
           if (chosen === null) {
             for (i = 0; i < tData.length; i++) {
-              if (tData[i].place === '香港天文台') {
+              if (tData[i].place === fallbackPlace) {
                 chosen = tData[i].value;
                 break;
               }
@@ -797,7 +955,7 @@
         }
 
         if (res && res.humidity && res.humidity.data && res.humidity.data[0]) {
-          setText(dom.weatherHumidity, '濕度：' + res.humidity.data[0].value + '%');
+          setText(dom.weatherHumidity, t('humidity') + res.humidity.data[0].value + '%');
         }
 
         if (res && res.icon && res.icon.length > 0) {
@@ -818,21 +976,25 @@
     );
 
     httpGetJSON(
-      CFG.HKO.FND_URL,
+      fndUrl,
       CFG.API_TIMEOUT_MS,
       function (res) {
+        if (reqLang !== state.lang) {
+          finishOne();
+          return;
+        }
         anyOk = true;
         if (res && res.weatherForecast && res.weatherForecast.length > 0) {
           var f0 = res.weatherForecast[0];
           var now = getHktNow();
-          var label = f0.forecastDate === now.yyyymmdd ? '今日' : '明日';
+          var label = f0.forecastDate === now.yyyymmdd ? t('today') : t('tomorrow');
           var minT = f0.forecastMintemp ? f0.forecastMintemp.value : '--';
           var maxT = f0.forecastMaxtemp ? f0.forecastMaxtemp.value : '--';
           setText(dom.weatherRange, label + ' ' + minT + '°C – ' + maxT + '°C');
 
           var psr = f0.PSR || '';
-          var psrDisplay = CFG.HKO.PSR_MAP[psr] || (psr || '--');
-          setText(dom.weatherRain, '降雨機率：' + psrDisplay);
+          var psrDisplay = psrMap[psr] || (psr || '--');
+          setText(dom.weatherRain, t('rainProb') + psrDisplay);
         }
         finishOne();
       },
@@ -841,11 +1003,15 @@
       }
     );
 
-    if (CFG.HKO.WARNSUM_URL) {
+    if (warnUrl) {
       httpGetJSON(
-        CFG.HKO.WARNSUM_URL,
+        warnUrl,
         CFG.API_TIMEOUT_MS,
         function (res) {
+          if (reqLang !== state.lang) {
+            finishOne();
+            return;
+          }
           anyOk = true;
           renderWeatherWarnings(res);
           finishOne();
@@ -863,9 +1029,66 @@
   function formatMtrMins(ttnt) {
     var val = parseInt(ttnt, 10);
     if (isNaN(val) || val <= 0) {
-      return '即將到達';
+      return t('mtrArriving');
     }
-    return val + ' 分鐘';
+    return val + ' ' + t('minUnit');
+  }
+
+  function renderMtrData(res) {
+    if (!res) {
+      return;
+    }
+    var destMap = state.lang === 'en' ? CFG.MTR.DEST_MAP_EN : CFG.MTR.DEST_MAP;
+
+    if (res.status === 0) {
+      dom.mtrStatusBadge.className = 'badge badge-warn mtr-status-badge';
+      setText(dom.mtrStatusBadge, t('mtrDisrupted'));
+    } else if (res.isdelay === 'Y') {
+      dom.mtrStatusBadge.className = 'badge badge-warn mtr-status-badge';
+      setText(dom.mtrStatusBadge, t('mtrDelayed'));
+    } else {
+      dom.mtrStatusBadge.className = 'badge badge-dark mtr-status-badge';
+      setText(dom.mtrStatusBadge, t('mtrNormal'));
+    }
+
+    var stationData = res.data && res.data['EAL-TWO'] ? res.data['EAL-TWO'] : null;
+    var downArr = stationData && stationData.DOWN ? stationData.DOWN : [];
+    var upArr = stationData && stationData.UP ? stationData.UP : [];
+
+    if (downArr.length === 0 && upArr.length === 0) {
+      setText(dom.mtrDown, t('mtrToAdm') + t('mtrNonService'));
+      setText(dom.mtrUp, t('mtrToNorth') + t('mtrNonService'));
+      return;
+    }
+
+    if (downArr.length > 0) {
+      var dList = [];
+      var i;
+      for (i = 0; i < downArr.length && i < 2; i++) {
+        dList.push(formatMtrMins(downArr[i].ttnt));
+      }
+      setText(dom.mtrDown, t('mtrToAdm') + dList.join(' | '));
+    } else {
+      setText(dom.mtrDown, t('mtrToAdm') + t('mtrNoTrain'));
+    }
+
+    if (upArr.length > 0) {
+      var uFirst = upArr[0];
+      var uDest = destMap[uFirst.dest] || uFirst.dest;
+      var uText = t('mtrToPrefix') + uDest + t('mtrColon') + formatMtrMins(uFirst.ttnt);
+      if (upArr.length > 1) {
+        var uSecond = upArr[1];
+        var uDest2 = destMap[uSecond.dest] || uSecond.dest;
+        if (uDest2 === uDest) {
+          uText += ' | ' + formatMtrMins(uSecond.ttnt);
+        } else {
+          uText += ' · ' + uDest2 + ' ' + formatMtrMins(uSecond.ttnt);
+        }
+      }
+      setText(dom.mtrUp, uText);
+    } else {
+      setText(dom.mtrUp, t('mtrToNorth') + t('mtrNoTrain'));
+    }
   }
 
   function fetchMtr(onDone) {
@@ -879,56 +1102,8 @@
           }
           return;
         }
-
-        if (res.status === 0) {
-          dom.mtrStatusBadge.className = 'badge badge-warn mtr-status-badge';
-          setText(dom.mtrStatusBadge, '服務受阻');
-        } else if (res.isdelay === 'Y') {
-          dom.mtrStatusBadge.className = 'badge badge-warn mtr-status-badge';
-          setText(dom.mtrStatusBadge, '東鐵延誤');
-        } else {
-          dom.mtrStatusBadge.className = 'badge badge-dark mtr-status-badge';
-          setText(dom.mtrStatusBadge, '東鐵正常');
-        }
-
-        var stationData = res.data && res.data['EAL-TWO'] ? res.data['EAL-TWO'] : null;
-        var downArr = stationData && stationData.DOWN ? stationData.DOWN : [];
-        var upArr = stationData && stationData.UP ? stationData.UP : [];
-
-        if (downArr.length === 0 && upArr.length === 0) {
-          setText(dom.mtrDown, '往金鐘：非服務時間');
-          setText(dom.mtrUp, '往羅湖 / 落馬洲：非服務時間');
-        } else {
-          if (downArr.length > 0) {
-            var dList = [];
-            var i;
-            for (i = 0; i < downArr.length && i < 2; i++) {
-              dList.push(formatMtrMins(downArr[i].ttnt));
-            }
-            setText(dom.mtrDown, '往金鐘：' + dList.join(' | '));
-          } else {
-            setText(dom.mtrDown, '往金鐘：暫無班次');
-          }
-
-          if (upArr.length > 0) {
-            var uFirst = upArr[0];
-            var uDest = CFG.MTR.DEST_MAP[uFirst.dest] || uFirst.dest;
-            var uText = '往' + uDest + '：' + formatMtrMins(uFirst.ttnt);
-            if (upArr.length > 1) {
-              var uSecond = upArr[1];
-              var uDest2 = CFG.MTR.DEST_MAP[uSecond.dest] || uSecond.dest;
-              if (uDest2 === uDest) {
-                uText += ' | ' + formatMtrMins(uSecond.ttnt);
-              } else {
-                uText += ' · ' + uDest2 + ' ' + formatMtrMins(uSecond.ttnt);
-              }
-            }
-            setText(dom.mtrUp, uText);
-          } else {
-            setText(dom.mtrUp, '往羅湖 / 落馬洲：暫無班次');
-          }
-        }
-
+        state.mtrCache = res;
+        renderMtrData(res);
         if (onDone) {
           onDone(true);
         }
@@ -978,16 +1153,23 @@
     if (state.isRefreshing) {
       return;
     }
-    setText(dom.lastUpdated, '正在手動更新所有實時資料…');
+    setText(dom.lastUpdated, t('manualRefreshing'));
     refreshTransit(true);
   }
 
   /* -------------------- Initialization -------------------- */
   function cacheDom() {
     dom.board = byId('board');
+    dom.siteTitle = byId('site-title');
+    dom.siteSubtitle = byId('site-subtitle');
+    dom.langToggle = byId('lang-toggle');
     dom.themeToggle = byId('theme-toggle');
     dom.themeLabelFull = byId('theme-label-full');
     dom.themeLabelShort = byId('theme-label-short');
+    dom.nr533Title = byId('nr533-title');
+    dom.nr533TitleEn = byId('nr533-title-en');
+    dom.nr533Badge = byId('nr533-badge');
+    dom.nr533Source = byId('nr533-source');
     dom.nr533ScheduleType = byId('nr533-schedule-type');
     dom.nr533Prefix = byId('nr533-prefix');
     dom.nr533Countdown = byId('nr533-countdown');
@@ -995,11 +1177,19 @@
     dom.nr533Detail = byId('nr533-detail');
     dom.nr533NextList = byId('nr533-next-list');
 
+    dom.gmb20pTitle = byId('gmb-20p-title');
+    dom.gmb20pTitleEn = byId('gmb-20p-title-en');
+    dom.gmb20pBadge = byId('gmb-20p-badge');
+    dom.gmb20pLabel = byId('gmb-20p-label');
     dom.gmb20pNext = byId('gmb-20p-next');
     dom.gmb20pTime = byId('gmb-20p-time');
     dom.gmb20pRemark = byId('gmb-20p-remark');
     dom.gmb20pSub = byId('gmb-20p-subsequent');
 
+    dom.gmb20mTitle = byId('gmb-20m-title');
+    dom.gmb20mTitleEn = byId('gmb-20m-title-en');
+    dom.gmb20mBadge = byId('gmb-20m-badge');
+    dom.gmb20mLabel = byId('gmb-20m-label');
     dom.gmb20mNext = byId('gmb-20m-next');
     dom.gmb20mTime = byId('gmb-20m-time');
     dom.gmb20mRemark = byId('gmb-20m-remark');
@@ -1010,6 +1200,7 @@
     dom.clockService = byId('clock-service');
 
     dom.cardWeather = byId('card-weather');
+    dom.weatherTitle = byId('weather-title');
     dom.weatherWarnings = byId('weather-warnings');
     dom.weatherTemp = byId('weather-temp');
     dom.weatherIcon = byId('weather-icon');
@@ -1017,6 +1208,7 @@
     dom.weatherRain = byId('weather-rain');
     dom.weatherHumidity = byId('weather-humidity');
 
+    dom.mtrTitle = byId('mtr-title');
     dom.mtrStatusBadge = byId('mtr-status-badge');
     dom.mtrDown = byId('mtr-down');
     dom.mtrUp = byId('mtr-up');
@@ -1026,6 +1218,9 @@
   }
 
   function bindEvents() {
+    if (dom.langToggle) {
+      dom.langToggle.addEventListener('click', toggleLang, false);
+    }
     if (dom.themeToggle) {
       dom.themeToggle.addEventListener('click', toggleTheme, false);
     }
@@ -1057,9 +1252,11 @@
     dom.weatherIcon.innerHTML = getWeatherSvg(60);
 
     initTheme();
+    initLang();
     syncViewportHeight();
     bindEvents();
     updateClockAndShuttle();
+    refreshStatusBarText();
 
     if (state.isOffline) {
       applyOfflineState(true);

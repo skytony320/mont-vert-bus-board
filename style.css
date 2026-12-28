@@ -110,6 +110,19 @@ body.theme-dark .site-subtitle {
   -webkit-flex: 0 0 auto;
   flex: 0 0 auto;
   margin-left: 12px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: row;
+  flex-direction: row;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.lang-btn {
+  margin-right: 8px;
+  padding: 9px 14px;
+  min-width: 48px;
+  text-align: center;
 }
 
 .theme-btn {
@@ -1485,6 +1498,13 @@ body.theme-dark .status-bar.is-offline .status-text {
 
   .header-right {
     margin-left: 6px;
+  }
+
+  .lang-btn {
+    margin-right: 6px;
+    padding: 7px 10px;
+    min-width: 40px;
+    font-size: 13px;
   }
 
   .theme-btn {
